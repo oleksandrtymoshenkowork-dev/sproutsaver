@@ -19,7 +19,7 @@
 (function () {
   var d = document.documentElement, t = null;
   try { t = localStorage.getItem("theme"); } catch (e) {}
-  d.dataset.theme = t || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  d.dataset.theme = t || (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark"); // непонятно — тёмная
   document.getElementById("tc").content = d.dataset.theme === "dark" ? "#0e0e11" : "#f7f7f8";
   d.classList.add("js");
   if (!/Windows NT/.test(navigator.userAgent)) d.classList.add("no-win");
@@ -79,6 +79,10 @@ code{font:500 .88em/1.4 var(--mono);background:var(--sunk);padding:3px 7px;borde
 .nav{display:flex;gap:2px;margin-right:6px}
 .nav a{white-space:nowrap;padding:8px 12px;border-radius:var(--r-sm);color:var(--muted);text-decoration:none;font-size:15px;transition:background-color .15s,color .15s}
 .nav a:hover{background:var(--sunk);color:var(--ink)}
+.nav a{position:relative}
+.nav a::after{content:"";position:absolute;left:12px;right:12px;bottom:3px;height:2px;border-radius:2px;background:var(--accent);transform:scaleX(0);transition:transform .25s}
+.nav a.on{background:var(--accent-soft);color:var(--accent-text)}
+.nav a.on::after{transform:none}
 .chip{margin-right:4px;padding:6px 10px;border:1px solid var(--line);border-radius:999px;color:var(--muted);font:600 12.5px/1 var(--font);white-space:nowrap}
 .icon-btn{display:grid;place-items:center;width:38px;height:38px;padding:0;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface);
   color:var(--ink);font-size:18px;cursor:pointer;transition:background-color .15s,transform .15s}
@@ -440,11 +444,26 @@ footer{margin:96px 0 0;padding:32px 0 calc(48px + env(safe-area-inset-bottom));b
 footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px}
 footer p{margin:0}
 
-.totop{position:fixed;right:max(20px,env(safe-area-inset-right));bottom:calc(20px + env(safe-area-inset-bottom));z-index:30;display:grid;place-items:center;width:46px;height:46px;
-  padding:0;border:1px solid var(--line);border-radius:50%;background:var(--surface);color:var(--ink);font-size:20px;cursor:pointer;box-shadow:var(--shadow);
+/* Фон по бокам: медленно падающие стрелки «скачивания» в два слоя (ближний и дальний) и мягкое свечение.
+   Только CSS: двигается transform, центр под текстом погашен маской, на узких экранах фона не видно */
+.bgfx{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;--fx:color-mix(in srgb,var(--accent) 15%,transparent);
+  -webkit-mask-image:linear-gradient(90deg,#000,transparent calc(50% - 540px) calc(50% + 540px),#000);mask-image:linear-gradient(90deg,#000,transparent calc(50% - 540px) calc(50% + 540px),#000)}
+[data-theme=dark] .bgfx{--fx:color-mix(in srgb,var(--accent) 24%,transparent)}
+.bgfx::before{content:"";position:absolute;inset:0;animation:bgglow 16s ease-in-out infinite alternate;
+  background:radial-gradient(42% 46% at 0% 28%,color-mix(in srgb,var(--accent) 14%,transparent),transparent 72%),radial-gradient(42% 46% at 100% 74%,color-mix(in srgb,var(--accent) 12%,transparent),transparent 72%)}
+.bgfx i{position:absolute;left:0;right:0;top:calc(-1 * var(--s));height:calc(100% + var(--s));background:var(--fx);will-change:transform;
+  -webkit-mask:var(--tile) 0 0/var(--s) var(--s) repeat;mask:var(--tile) 0 0/var(--s) var(--s) repeat;animation:bgfall var(--t) linear infinite}
+.bgfx .near{--s:260px;--t:48s;--tile:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg transform='translate(40 30) scale(1)'%3E%3Cpath d='M12 2v14M6 10l6 6 6-6M3 21h18'/%3E%3C/g%3E%3Cg transform='translate(176 118) scale(0.7)'%3E%3Cpath d='M12 2v14M6 10l6 6 6-6M3 21h18'/%3E%3C/g%3E%3Cg transform='translate(92 186) scale(1.2)'%3E%3Cpath d='M12 2v14M6 10l6 6 6-6M3 21h18'/%3E%3C/g%3E%3Ccircle cx='214' cy='40' r='2' fill='%23000' stroke='none'/%3E%3Ccircle cx='132' cy='96' r='1.5' fill='%23000' stroke='none'/%3E%3Ccircle cx='28' cy='150' r='1.5' fill='%23000' stroke='none'/%3E%3Ccircle cx='232' cy='222' r='2' fill='%23000' stroke='none'/%3E%3C/svg%3E")}
+.bgfx .far{--s:150px;--t:70s;--tile:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg transform='translate(96 20) scale(0.55)'%3E%3Cpath d='M12 2v14M6 10l6 6 6-6M3 21h18'/%3E%3C/g%3E%3Cg transform='translate(20 92) scale(0.45)'%3E%3Cpath d='M12 2v14M6 10l6 6 6-6M3 21h18'/%3E%3C/g%3E%3Ccircle cx='40' cy='30' r='1.2' fill='%23000' stroke='none'/%3E%3Ccircle cx='120' cy='110' r='1.2' fill='%23000' stroke='none'/%3E%3Ccircle cx='70' cy='135' r='1' fill='%23000' stroke='none'/%3E%3C/svg%3E");opacity:.55}
+@keyframes bgfall{to{transform:translateY(var(--s))}}
+@keyframes bgglow{from{opacity:.55}to{opacity:1}}
+.totop{position:fixed;right:max(20px,env(safe-area-inset-right));bottom:calc(20px + env(safe-area-inset-bottom));z-index:30;display:inline-flex;align-items:center;gap:8px;height:52px;
+  padding:0 22px 0 16px;border:2px solid color-mix(in srgb,#fff 28%,transparent);border-radius:999px;background:var(--accent);color:#fff;font:600 16px/1 var(--font);cursor:pointer;
+  box-shadow:0 8px 26px color-mix(in srgb,var(--accent) 55%,transparent),0 2px 6px rgba(0,0,0,.25);
   opacity:0;transform:translateY(12px) scale(.9);pointer-events:none;transition:opacity .25s,transform .25s,background-color .15s}
+.totop .ic{font-size:22px}
 .totop.show{opacity:1;transform:none;pointer-events:auto}
-.totop:hover{background:var(--sunk)}
+.totop:hover{background:var(--accent-hover)}
 .totop .ic{transition:transform .2s}
 .totop:hover .ic{transform:translateY(-2px)}
 
@@ -490,13 +509,13 @@ footer p{margin:0}
 /* «Эффекты анимации» в Windows выключены: без сдвигов и прокрутки, только плавное проявление.
    Окна-примеры всё равно проигрываются (это обучение), у каждого есть пауза. */
 @media (prefers-reduced-motion:reduce){
-  html{scroll-behavior:auto}
   .js .rv{transform:none;transition:opacity .6s ease}
   .btn:hover>.ic,.link:hover .ic,.totop:hover .ic,.btn:active,.icon-btn:active{transform:none}
 }
 </style>
 </head>
 <body>
+<div class="bgfx" aria-hidden="true"><i class="far"></i><i class="near"></i></div>
 <!-- значки Phosphor Icons (MIT), https://phosphoricons.com -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
 <symbol id="i-download-simple" viewBox="0 0 256 256"><path d="M224,144v64a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V144a8,8,0,0,1,16,0v56H208V144a8,8,0,0,1,16,0Zm-101.66,5.66a8,8,0,0,0,11.32,0l40-40a8,8,0,0,0-11.32-11.32L136,124.69V32a8,8,0,0,0-16,0v92.69L93.66,98.34a8,8,0,0,0-11.32,11.32Z"/></symbol>
@@ -852,7 +871,7 @@ footer p{margin:0}
   </div>
 </footer>
 
-<button class="totop" type="button" aria-label="Нагору" data-l="top"><svg class="ic"><use href="#i-arrow-up"/></svg></button>
+<button class="totop" type="button" aria-label="Нагору" data-l="top"><svg class="ic"><use href="#i-arrow-up"/></svg><span data-i="top">Нагору</span></button>
 
 <script>
 // Русский и английский. Украинский — в разметке: при загрузке он запоминается из неё.
@@ -1040,12 +1059,22 @@ function setLang(l) {
   setTimeout(() => { apply(l); root.classList.remove("swapping"); }, 180);
 }
 
-// Язык: ?lang= в ссылке, выбранный раньше, язык браузера, иначе английский
+// Язык: ?lang= в ссылке, выбранный раньше, иначе по настройкам устройства с приоритетом украинского:
+// первый из украинского и русского в списке языков браузера; английский — только если часовой пояс не Украины;
+// всё непонятное — украинский
+function pickLang(langs, zone) {
+  const list = langs.map((x) => String(x).slice(0, 2).toLowerCase());
+  const own = list.find((x) => x === "uk" || x === "ru");
+  if (own) return own;
+  if (/^Europe\/(Kyiv|Kiev|Uzhgorod|Zaporozhye|Simferopol)$/.test(zone)) return "uk";
+  return list.includes("en") ? "en" : "uk";
+}
 let start = new URLSearchParams(location.search).get("lang");
 if (!T[start]) { try { start = localStorage.getItem("lang"); } catch {} }
 if (!T[start]) {
-  const browser = (navigator.languages || [navigator.language || ""]).map((x) => String(x).slice(0, 2).toLowerCase());
-  start = browser.find((x) => T[x]) || "en";
+  let zone = "";
+  try { zone = Intl.DateTimeFormat().resolvedOptions().timeZone || ""; } catch {}
+  start = pickLang(navigator.languages || [navigator.language || ""], zone);
 }
 apply(start);
 for (const b of document.querySelectorAll(".langs button")) b.addEventListener("click", () => b.dataset.lang !== lang && setLang(b.dataset.lang));
@@ -1072,10 +1101,10 @@ function setTheme(next, save) {
   if (save) { try { localStorage.setItem("theme", next); } catch {} }
 }
 document.querySelector(".theme").addEventListener("click", () => setTheme(root.dataset.theme === "dark" ? "light" : "dark", true));
-matchMedia("(prefers-color-scheme: dark)").addEventListener("change", (e) => {
+matchMedia("(prefers-color-scheme: light)").addEventListener("change", (e) => {
   let saved = null;
   try { saved = localStorage.getItem("theme"); } catch {}
-  if (!saved) setTheme(e.matches ? "dark" : "light", false);
+  if (!saved) setTheme(e.matches ? "light" : "dark", false);
 });
 
 // Копирование
@@ -1139,9 +1168,74 @@ new IntersectionObserver(([e]) => document.querySelector(".top").classList.toggl
 const toTop = document.querySelector(".totop");
 new IntersectionObserver(([e]) => toTop.classList.toggle("show", !e.isIntersecting)).observe(document.querySelector(".hero"));
 toTop.addEventListener("click", () => {
-  window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+  glideTo(0);
   document.querySelector(".brand").focus({ preventScroll: true });
 });
+// Плавная прокрутка своими силами: Chrome на Windows с выключенными эффектами анимации прыгает мгновенно
+// даже при scroll-behavior:smooth, а пользователь просил без «телепортации»
+let glide = 0;
+function glideTo(y, done) {
+  cancelAnimationFrame(glide);
+  const from = scrollY;
+  const dist = Math.max(0, Math.min(y, root.scrollHeight - innerHeight)) - from;
+  const time = Math.min(900, 350 + Math.abs(dist) * 0.12);
+  const t0 = performance.now();
+  const step = (now) => {
+    const p = Math.min(1, (now - t0) / time);
+    const e = p < 0.5 ? 4 * p * p * p : 1 - (-2 * p + 2) ** 3 / 2;
+    scrollTo({ top: from + dist * e, behavior: "instant" });
+    if (p < 1) glide = requestAnimationFrame(step);
+    else { glide = 0; if (done) done(); }
+  };
+  glide = requestAnimationFrame(step);
+}
+function stopGlide() {
+  if (!glide) return;
+  cancelAnimationFrame(glide);
+  glide = 0;
+  navLock = false;
+}
+for (const type of ["wheel", "touchstart", "keydown"]) addEventListener(type, stopGlide, { passive: true });
+document.addEventListener("click", (e) => {
+  const a = e.target.closest('a[href^="#"]');
+  if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
+  const id = a.getAttribute("href");
+  const target = id === "#" ? null : document.querySelector(id);
+  if (id !== "#" && !target) return;
+  e.preventDefault();
+  const i = navLinks.indexOf(a);
+  navLock = i >= 0;
+  if (navLock) markNav(i);
+  const y = target ? target.getBoundingClientRect().top + scrollY - (parseFloat(getComputedStyle(target).scrollMarginTop) || 0) : 0;
+  glideTo(y, () => {
+    navLock = false;
+    history.replaceState(null, "", location.pathname + location.search + (target ? id : ""));
+  });
+});
+// Пункт меню текущего раздела подсвечен. Нажатый подсвечивается сразу и держится до конца прокрутки
+const navLinks = [...document.querySelectorAll(".nav a")];
+const navSecs = navLinks.map((a) => document.querySelector(a.getAttribute("href")));
+let navLock = false;
+function markNav(i) {
+  navLinks.forEach((a, j) => {
+    a.classList.toggle("on", j === i);
+    if (j === i) a.setAttribute("aria-current", "location"); else a.removeAttribute("aria-current");
+  });
+}
+function spyNav() {
+  if (navLock) return;
+  let cur = -1;
+  navSecs.forEach((s, j) => { if (s.getBoundingClientRect().top <= innerHeight * 0.35) cur = j; });
+  if (cur >= 0 && innerHeight + scrollY >= root.scrollHeight - 4) cur = navSecs.length - 1; // долистали до конца
+  markNav(cur);
+}
+let spyQueued = false;
+addEventListener("scroll", () => {
+  if (spyQueued) return;
+  spyQueued = true;
+  requestAnimationFrame(() => { spyQueued = false; spyNav(); });
+}, { passive: true });
+spyNav();
 </script>
 </body>
 </html>
