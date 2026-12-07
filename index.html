@@ -91,6 +91,8 @@ code{padding:0 var(--s1);border-radius:var(--r-s);background:var(--sunk);font:40
 .brand{grid-area:brand;display:flex;align-items:center;gap:var(--s2);min-width:0;height:56px;color:var(--ink);text-decoration:none;
   font:700 var(--t-m)/1 var(--display);white-space:nowrap}
 .brand img{flex:none;width:28px;height:28px;border-radius:var(--r)}
+.brand .bver{margin-left:var(--s1);color:var(--muted);font:400 var(--t-s)/1 var(--font)}
+@media (max-width:479px){.brand .bver{display:none}} /* на телефоне шапке тесно — версия есть в подвале */
 .nav{grid-area:nav;display:flex;justify-content:space-between;gap:var(--s1);margin:0 calc(-1 * var(--s2)) var(--s1);padding:2px var(--s1);
   overflow-x:auto;scrollbar-width:none} /* четыре пункта на 320 px не влезают: строка меню прокручивается сама, страница — нет */
 .nav::-webkit-scrollbar{display:none}
@@ -105,7 +107,6 @@ code{padding:0 var(--s1);border-radius:var(--r-s);background:var(--sunk);font:40
 .icon-btn{grid-area:theme;display:grid;place-items:center;width:40px;height:40px;padding:0;border:1px solid var(--ctl);border-radius:var(--r);
   background:var(--surface);color:var(--ink);font-size:20px;cursor:pointer}
 .icon-btn:hover{background:var(--sunk)}
-.icon-btn:active{transform:scale(.98)}
 [data-theme=light] .theme .i-sun,[data-theme=dark] .theme .i-moon{display:none}
 .langs{grid-area:langs;display:flex;border:1px solid var(--ctl);border-radius:var(--r);background:var(--surface);overflow:hidden}
 .langs button{min-width:40px;height:38px;padding:0 var(--s2);border:0;background:none;color:var(--muted);font:600 var(--t-s)/1 var(--font);cursor:pointer}
@@ -123,11 +124,11 @@ h1{margin:0 0 var(--s4);font:500 var(--t-h2)/var(--lh-h2) var(--display);letter-
 .btn{display:inline-flex;align-items:center;gap:var(--s3);min-height:48px;padding:var(--s3) var(--s5) var(--s3) var(--s4);border:0;border-radius:var(--r);
   background:var(--accent);color:var(--on-accent);font:600 var(--t-m)/var(--lh-m) var(--font);text-align:left;text-decoration:none;cursor:pointer}
 .btn:hover{background:var(--accent-hover)}
-.btn:active{transform:scale(.98)}
 .btn>.ic{font-size:24px}
 .btn small{display:block;font:400 var(--t-xs)/var(--lh-xs) var(--font)}
-.link{display:inline-flex;align-items:center;gap:var(--s2);min-height:48px;color:var(--ink);font-weight:600;
-  text-decoration:underline;text-decoration-color:var(--accent);text-underline-offset:4px}
+.link{display:inline-flex;align-items:center;gap:var(--s2);min-height:48px;padding:0 var(--s5);border:1px solid var(--ctl);border-radius:var(--r);
+  color:var(--ink);font-weight:600;text-decoration:none}
+.link:hover{border-color:var(--accent);background:var(--sunk)}
 .link .ic{color:var(--muted)}
 .next{display:none;align-items:flex-start;gap:var(--s3);max-width:32em;margin:var(--s4) 0 0;padding:var(--s3) var(--s4);border-radius:var(--r);background:var(--accent-soft)}
 .next .ic{margin-top:var(--s1);color:var(--accent-text)}
@@ -183,22 +184,29 @@ h1{margin:0 0 var(--s4);font:500 var(--t-h2)/var(--lh-h2) var(--display);letter-
 /* ---- курсор и подсветка того, что нажать ---- */
 .tgt{position:relative;outline:2px solid transparent;outline-offset:2px}
 .tgt.hot{outline-color:var(--accent)}
-.cur{position:absolute;left:58%;top:56%;z-index:3;width:20px;height:20px;pointer-events:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
-.cur svg{display:block;width:100%;height:100%;fill:#fff;stroke:#111;stroke-width:14px;paint-order:stroke;overflow:visible}
-.cur::after{content:"";position:absolute;left:-12px;top:-12px;width:28px;height:28px;border:2px solid var(--accent);border-radius:50%;opacity:0}
+.cur{position:absolute;left:58%;top:56%;z-index:3;width:16px;height:24px;pointer-events:none;transform-origin:1px 1px;
+  filter:drop-shadow(0 1px 2px rgba(0,0,0,.45))}
+.cur svg{display:block;width:100%;height:100%;fill:#fff;stroke:#000;stroke-width:1;stroke-linejoin:miter;overflow:visible}
+/* клик: под кончиком вспыхивает точка и расходится кольцо */
+.cur::before,.cur::after{content:"";position:absolute;z-index:-1;border-radius:50%;opacity:0;pointer-events:none}
+.cur::before{left:-10px;top:-10px;width:22px;height:22px;background:color-mix(in srgb,var(--accent) 50%,transparent)}
+.cur::after{left:-16px;top:-16px;width:34px;height:34px;border:2px solid var(--accent)}
 .cur.first,.tgt:not(.hot)>.cur{opacity:0}
 .play .cur{animation:cur var(--T) cubic-bezier(.45,0,.2,1) var(--d,0s) infinite both}
+.play .cur::before{animation:clickdot var(--T) var(--d,0s) infinite both}
 .play .cur::after{animation:ripple var(--T) var(--d,0s) infinite both}
 .play .tgt{animation:tgt var(--T) var(--d,0s) infinite both}
 @keyframes cur{
   0%{opacity:0;transform:translate(var(--fx,60px),var(--fy,46px))}
   5%{opacity:1}
   22%{transform:translate(0,0)}
-  25%{transform:translate(0,0) scale(.82)}
-  29%{opacity:1;transform:translate(0,0) scale(1)}
-  40%,100%{opacity:0;transform:translate(0,0)}
+  25%{transform:translate(0,0) scale(.85)}
+  29%{transform:translate(0,0) scale(1)}
+  36%{opacity:1}
+  42%,100%{opacity:0;transform:translate(0,0)}
 }
-@keyframes ripple{0%,24%{opacity:0;transform:scale(.4)}26%{opacity:.9}38%,100%{opacity:0;transform:scale(1.7)}}
+@keyframes clickdot{0%,23%{opacity:0;transform:scale(.3)}25%{opacity:1;transform:scale(1)}36%,100%{opacity:0;transform:scale(1.2)}}
+@keyframes ripple{0%,24%{opacity:0;transform:scale(.35)}26%{opacity:1}40%,100%{opacity:0;transform:scale(1.6)}}
 @keyframes tgt{0%,8%{outline-color:transparent}14%,30%{outline-color:var(--accent)}25%{transform:scale(.97)}29%{transform:none}44%,100%{outline-color:transparent}}
 
 /* ---- разделы ---- */
@@ -229,7 +237,6 @@ section{scroll-margin-top:var(--head)}
 .cp{display:inline-flex;align-items:center;gap:var(--s2);min-height:32px;padding:0 var(--s3);border:1px solid var(--ctl);border-radius:var(--r);
   background:var(--surface);color:var(--ink);font:600 var(--t-s)/1 var(--font);white-space:nowrap;cursor:pointer}
 .cp:hover{background:var(--sunk)}
-.cp:active{transform:scale(.98)}
 .cp .i-check,.cp.done .i-copy{display:none}
 .cp.done .i-check{display:inline}
 .cp.done{color:var(--ok)}
@@ -316,7 +323,7 @@ section{scroll-margin-top:var(--head)}
 .fd-nav>.ic{width:28px;font-size:16px;color:var(--w-sub)}
 .fd-nav>.ic.off{opacity:.45}
 .addr{position:relative;flex:1;min-width:0;height:32px;margin-left:var(--s2);border:1px solid var(--w-ctl-line);border-radius:var(--r-s);background:var(--w-ctl)}
-.addr>span{position:absolute;inset:0;display:flex;align-items:center;gap:var(--s1);padding:0 var(--s2);overflow:hidden;border-radius:3px;white-space:nowrap}
+.addr>span:not(.cur){position:absolute;inset:0;display:flex;align-items:center;gap:var(--s1);padding:0 var(--s2);overflow:hidden;border-radius:3px;white-space:nowrap}
 .addr .e{background:var(--w-surface);box-shadow:inset 0 -2px 0 var(--w-accent)}
 .addr .ic{color:var(--w-sub);font-size:12px}
 .selx{padding:0 2px;background:#0078d4;color:#fff}
@@ -430,7 +437,6 @@ section{scroll-margin-top:var(--head)}
 .pp{position:absolute;left:0;bottom:0;z-index:4;display:grid;place-items:center;width:40px;height:40px;padding:0;border:1px solid var(--ctl);border-radius:50%;
   background:var(--surface);color:var(--ink);font-size:16px;cursor:pointer}
 .pp:hover{background:var(--sunk)}
-.pp:active{transform:scale(.98)}
 .pp .i-play,.paused .pp .i-pause{display:none}
 .paused .pp .i-play{display:inline}
 .paused *,.paused *::before,.paused *::after{animation-play-state:paused!important}
@@ -469,15 +475,36 @@ footer p{margin:0}
 .bgfx .near{--s:260px;--tile:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg transform='translate(40 30) scale(1)'%3E%3Cpath d='M12 2v14M6 10l6 6 6-6M3 21h18'/%3E%3C/g%3E%3Cg transform='translate(176 118) scale(0.7)'%3E%3Cpath d='M12 2v14M6 10l6 6 6-6M3 21h18'/%3E%3C/g%3E%3Cg transform='translate(92 186) scale(1.2)'%3E%3Cpath d='M12 2v14M6 10l6 6 6-6M3 21h18'/%3E%3C/g%3E%3Ccircle cx='214' cy='40' r='2' fill='%23000' stroke='none'/%3E%3Ccircle cx='132' cy='96' r='1.5' fill='%23000' stroke='none'/%3E%3Ccircle cx='28' cy='150' r='1.5' fill='%23000' stroke='none'/%3E%3Ccircle cx='232' cy='222' r='2' fill='%23000' stroke='none'/%3E%3C/svg%3E")}
 .bgfx .far{--s:150px;--tile:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg transform='translate(96 20) scale(0.55)'%3E%3Cpath d='M12 2v14M6 10l6 6 6-6M3 21h18'/%3E%3C/g%3E%3Cg transform='translate(20 92) scale(0.45)'%3E%3Cpath d='M12 2v14M6 10l6 6 6-6M3 21h18'/%3E%3C/g%3E%3Ccircle cx='40' cy='30' r='1.2' fill='%23000' stroke='none'/%3E%3Ccircle cx='120' cy='110' r='1.2' fill='%23000' stroke='none'/%3E%3Ccircle cx='70' cy='135' r='1' fill='%23000' stroke='none'/%3E%3C/svg%3E");opacity:.55}
 
+/* Отклик на всё нажимаемое: при наведении чуть приподнимается, при нажатии «вдавливается» (быстро, 60 мс) */
+.btn,.link,.icon-btn,.langs button,.cp,.pp,.nav a,summary{transition:background-color var(--fast),border-color var(--fast),color var(--fast),
+  box-shadow var(--mid) var(--ease-out),transform var(--mid) var(--ease-out)}
+a{transition:color var(--fast),text-decoration-color var(--fast)}
+a:hover{text-decoration-thickness:2px}
+.btn:hover,.link:hover,.cp:hover{transform:translateY(-2px)}
+.btn:hover{box-shadow:0 8px 20px color-mix(in srgb,var(--accent) 35%,transparent)}
+.link:hover,.cp:hover{box-shadow:0 6px 14px rgba(0,0,0,.12)}
+.icon-btn:hover,.pp:hover,.nav a:hover,.langs button:hover{transform:translateY(-1px)}
+.icon-btn .ic{transition:transform var(--mid) var(--ease-out)}
+.icon-btn:hover .ic{transform:rotate(30deg)}
+.btn:active,.link:active,.cp:active,.icon-btn:active,.pp:active,.nav a:active,.langs button:active,.totop.show:active{
+  transform:translateY(0) scale(.95);box-shadow:none;transition-duration:60ms}
+summary:active{transform:scale(.99);transition-duration:60ms}
+.totop.show:hover{transform:translateY(-2px);box-shadow:0 8px 20px color-mix(in srgb,var(--accent) 35%,transparent)}
+/* «Копировать»: галочка выпрыгивает, от кнопки расходится зелёное кольцо */
+.cp.done{border-color:var(--ok);background:color-mix(in srgb,var(--ok) 12%,var(--surface));animation:cp-ring .5s var(--ease-out)}
+.cp.done .i-check{animation:cp-pop .4s var(--ease-out)}
+.btn.copied{animation:btn-ring .5s var(--ease-out)}
+@keyframes cp-pop{0%{transform:scale(0) rotate(-45deg)}60%{transform:scale(1.35) rotate(8deg)}100%{transform:none}}
+@keyframes cp-ring{from{box-shadow:0 0 0 0 color-mix(in srgb,var(--ok) 55%,transparent)}to{box-shadow:0 0 0 12px transparent}}
+@keyframes btn-ring{from{box-shadow:0 0 0 0 color-mix(in srgb,var(--accent) 55%,transparent)}to{box-shadow:0 0 0 14px transparent}}
 /* кнопка «Наверх» */
 .totop{position:fixed;right:max(var(--s4),env(safe-area-inset-right));bottom:calc(var(--s4) + env(safe-area-inset-bottom));z-index:30;display:inline-flex;align-items:center;gap:var(--s2);
   height:48px;padding:0 var(--s5) 0 var(--s4);border:2px solid color-mix(in srgb,#fff 28%,transparent);border-radius:999px;background:var(--accent);color:var(--on-accent);
   font:600 var(--t-m)/1 var(--font);cursor:pointer;box-shadow:0 8px 24px color-mix(in srgb,var(--accent) 55%,transparent),0 2px 8px rgba(0,0,0,.25);
-  opacity:0;transform:translateY(16px);pointer-events:none;transition:opacity var(--mid) var(--ease-out),transform var(--mid) var(--ease-out)}
+  opacity:0;transform:translateY(16px);pointer-events:none;transition:opacity var(--mid) var(--ease-out),transform var(--mid) var(--ease-out),background-color var(--fast),box-shadow var(--mid) var(--ease-out)}
 .totop .ic{font-size:24px}
 .totop.show{opacity:1;transform:none;pointer-events:auto}
 .totop:hover{background:var(--accent-hover)}
-.totop.show:active{transform:scale(.98)}
 
 /* ---- сенсорный экран: область нажатия не меньше 44×44 ---- */
 @media (pointer:coarse){
@@ -538,7 +565,6 @@ footer p{margin:0}
 /* «Уменьшить движение»: без сдвигов. Окна-примеры всё равно проигрываются — записанное отступление
    (docs\UX-UI-правила.md, в конце): это обучение «куда нажать», у каждого есть пауза */
 @media (prefers-reduced-motion:reduce){
-  .btn:active,.icon-btn:active,.cp:active,.pp:active,.totop.show:active{transform:none}
   .next.show{animation:none}
   .nav a::after,summary .ic{transition:none}
   .totop{transform:none;transition:opacity var(--mid)}
@@ -564,7 +590,7 @@ footer p{margin:0}
 <symbol id="i-check" viewBox="0 0 256 256"><path d="M229.66,77.66l-128,128a8,8,0,0,1-11.32,0l-56-56a8,8,0,0,1,11.32-11.32L96,188.69,218.34,66.34a8,8,0,0,1,11.32,11.32Z"/></symbol>
 <symbol id="i-wrench" viewBox="0 0 256 256"><path d="M226.76,69a8,8,0,0,0-12.84-2.88l-40.3,37.19-17.23-3.7-3.7-17.23,37.19-40.3A8,8,0,0,0,187,29.24,72,72,0,0,0,88,96,72.34,72.34,0,0,0,94,124.94L33.79,177c-.15.12-.29.26-.43.39a32,32,0,0,0,45.26,45.26c.13-.13.27-.28.39-.42L131.06,162A72,72,0,0,0,232,96,71.56,71.56,0,0,0,226.76,69ZM160,152a56.14,56.14,0,0,1-27.07-7,8,8,0,0,0-9.92,1.77L67.11,211.51a16,16,0,0,1-22.62-22.62L109.18,133a8,8,0,0,0,1.77-9.93,56,56,0,0,1,58.36-82.31l-31.2,33.81a8,8,0,0,0-1.94,7.1L141.83,108a8,8,0,0,0,6.14,6.14l26.35,5.66a8,8,0,0,0,7.1-1.94l33.81-31.2A56.06,56.06,0,0,1,160,152Z"/></symbol>
 <symbol id="i-plus" viewBox="0 0 256 256"><path d="M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z"/></symbol>
-<symbol id="i-cursor" viewBox="0 0 256 256"><path d="M220.49,207.8,207.8,220.49a12,12,0,0,1-17,0l-56.57-56.57L115,214.08l-.13.33A15.84,15.84,0,0,1,100.26,224l-.78,0a15.82,15.82,0,0,1-14.41-11L32.8,52.92A15.95,15.95,0,0,1,52.92,32.8L213,85.07a16,16,0,0,1,1.41,29.8l-.33.13-50.16,19.27,56.57,56.56A12,12,0,0,1,220.49,207.8Z"/></symbol>
+<symbol id="i-cursor" viewBox="-1 -1 14 21"><path d="M0 0V16.2L3.8 12.5L6.4 18.5L8.9 17.4L6.4 11.6H11.5Z"/></symbol>
 <symbol id="i-minus" viewBox="0 0 256 256"><path d="M222,128a6,6,0,0,1-6,6H40a6,6,0,0,1,0-12H216A6,6,0,0,1,222,128Z"/></symbol>
 <symbol id="i-square" viewBox="0 0 256 256"><path d="M208,34H48A14,14,0,0,0,34,48V208a14,14,0,0,0,14,14H208a14,14,0,0,0,14-14V48A14,14,0,0,0,208,34Zm2,174a2,2,0,0,1-2,2H48a2,2,0,0,1-2-2V48a2,2,0,0,1,2-2H208a2,2,0,0,1,2,2Z"/></symbol>
 <symbol id="i-x" viewBox="0 0 256 256"><path d="M204.24,195.76a6,6,0,1,1-8.48,8.48L128,136.49,60.24,204.24a6,6,0,0,1-8.48-8.48L119.51,128,51.76,60.24a6,6,0,0,1,8.48-8.48L128,119.51l67.76-67.75a6,6,0,0,1,8.48,8.48L136.49,128Z"/></symbol>
@@ -596,7 +622,7 @@ footer p{margin:0}
 
 <header class="top">
   <div class="wrap">
-    <a class="brand" href="#"><img src="icon.png" alt="" width="32" height="32"><span>Sprout Saver</span></a>
+    <a class="brand" href="#"><img src="icon.png" alt="" width="32" height="32"><span>Sprout Saver</span><span class="bver" data-ver="full" hidden></span></a>
     <nav class="nav">
       <a href="#" data-i="nav_home">Головна</a>
       <a href="#steps" data-i="nav_steps">Встановлення</a>
@@ -902,7 +928,7 @@ footer p{margin:0}
 
 <footer>
   <div class="wrap">
-    <p data-i="f1">Sprout Saver зроблено для друзів і знайомих. Завантажуйте лише те, що маєте право зберігати.</p>
+    <p data-i="f1">Sprout Saver безкоштовний, без реклами й реєстрації. Завантажуйте лише те, що маєте право зберігати.</p>
     <p data-ver="full" hidden></p>
   </div>
 </footer>
@@ -981,7 +1007,7 @@ const T = {
     q9: "Как удалить", a9: "На странице расширений нажмите «Удалить» на карточке Sprout Saver. Затем вставьте <code>%LOCALAPPDATA%</code> в адресную строку Проводника и удалите папку SproutSaver.",
     q10: "Работает ли в Firefox, Safari или на телефоне?", a10: "Нет. Нужен Chrome, Edge или Opera на компьютере с Windows 10 или 11.",
     q11: "Какие данные читает расширение и куда их передаёт?", a11: "Адрес и название открытой страницы и ссылки на видео в ней. Передаёт их только помощнику на вашем компьютере, а он скачивает видео прямо с сайта. Если на сайте нужен вход, помощник на время загрузки получает куки этого сайта и потом удаляет их; вход в Google и YouTube не передаётся. Рекламы, слежки и сбора статистики нет.",
-    f1: "Sprout Saver сделан для друзей и знакомых. Скачивайте только то, что вправе сохранять.",
+    f1: "Sprout Saver бесплатный, без рекламы и регистрации. Скачивайте только то, что вправе сохранять.",
   },
   en: {
     title: "Sprout Saver: download videos and music",
@@ -1052,7 +1078,7 @@ const T = {
     q9: "How to remove it", a9: "On the extensions page, click “Remove” on the Sprout Saver card. Then paste <code>%LOCALAPPDATA%</code> into the File Explorer address bar and delete the SproutSaver folder.",
     q10: "Does it work in Firefox, Safari or on a phone?", a10: "No. You need Chrome, Edge or Opera on a Windows 10 or 11 computer.",
     q11: "What data does the extension read, and where does it send it?", a11: "The address and title of the open page and the video links on it. It passes them only to the helper on your computer, which downloads the video straight from the site. If the site needs a sign-in, the helper gets that site's cookies for the download and deletes them afterwards; Google and YouTube sign-ins are never passed on. No ads, no tracking, no statistics.",
-    f1: "Sprout Saver is made for friends and family. Only download what you have the right to keep.",
+    f1: "Sprout Saver is free, with no ads and no sign-up. Only download what you have the right to keep.",
   },
 };
 const FILES = {
@@ -1167,7 +1193,8 @@ document.querySelector(".share").addEventListener("click", async () => {
   if (await copyText(pageLink())) {
     const label = document.querySelector(".share span");
     label.textContent = T[lang].pc_copied;
-    setTimeout(() => { label.textContent = navigator.share ? T[lang].pc_share : T[lang].pc_copy; }, 2000);
+    document.querySelector(".share").classList.add("copied");
+    setTimeout(() => { document.querySelector(".share").classList.remove("copied"); label.textContent = navigator.share ? T[lang].pc_share : T[lang].pc_copy; }, 2000);
   }
 });
 
