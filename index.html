@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sprout Saver — завантаження відео й музики</title>
+<meta name="description" content="Завантажуйте відео й музику з YouTube, Instagram, TikTok та інших сайтів. Встановлення за 5 хвилин, усе робиться само.">
+<meta property="og:title" content="Sprout Saver — завантаження відео й музики">
+<meta property="og:description" content="YouTube, Instagram, TikTok, курси й ще понад тисячу сайтів. Встановлення за 5 хвилин.">
+<meta property="og:image" content="https://oleksandrtymoshenkowork-dev.github.io/sproutsaver/icon.png">
+<link rel="icon" href="icon.png">
+<!-- Сайт Sprout Saver: одна страница, три языка. Украинский текст — прямо в разметке, русский и английский — в TEXTS внизу.
+     Исходник: site\index.html в закрытом репозитории; tools\publish.py кладёт его в открытый репозиторий sproutsaver. -->
+<style>
+:root{
+  --ink:#1c1930;--muted:#5e5a74;--bg:#f6f5fb;--card:#fff;--line:#e7e4f1;
+  --a:#6d5efc;--a2:#9d8cff;--soft:#efecff;--hl:#ff8a1f;--ok:#1f9d55;
+  --r:20px;--shadow:0 10px 30px rgba(40,30,110,.08),0 2px 6px rgba(40,30,110,.05);
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--a)}
+b{font-weight:600}
+kbd{display:inline-block;min-width:1.9em;padding:1px 7px;border:1px solid #cfcae3;border-bottom-width:3px;border-radius:7px;background:#fff;font:600 .85em/1.5 inherit;text-align:center;color:var(--ink)}
+code{font:600 .92em/1.4 Consolas,"Cascadia Mono",monospace;background:var(--soft);padding:3px 8px;border-radius:8px;word-break:break-all}
+.wrap{max-width:1120px;margin:0 auto;padding:0 22px}
+
+/* ---- шапка ---- */
+.top{position:sticky;top:0;z-index:5;background:rgba(246,245,251,.85);backdrop-filter:blur(12px);border-bottom:1px solid transparent;transition:border-color .2s}
+.top.scrolled{border-color:var(--line)}
+.top .wrap{display:flex;align-items:center;gap:18px;height:66px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:19px;color:var(--ink);text-decoration:none;margin-right:auto}
+.brand img{width:34px;height:34px;border-radius:9px}
+.nav{display:flex;gap:4px}
+.nav a{color:var(--muted);text-decoration:none;font-size:15px;padding:8px 12px;border-radius:10px}
+.nav a:hover{background:var(--soft);color:var(--ink)}
+.langs{display:flex;background:#fff;border:1px solid var(--line);border-radius:12px;padding:3px}
+.langs button{border:0;background:none;font:600 13px/1 inherit;color:var(--muted);padding:8px 11px;border-radius:9px;cursor:pointer}
+.langs button.on{background:var(--a);color:#fff}
+
+/* ---- телефон ---- */
+.phone{display:none;margin:18px 0 0;padding:16px 18px;border-radius:16px;background:#fff4e6;border:1px solid #ffd6a8;color:#7a3e00;font-size:16px}
+.is-phone .phone{display:block}
+
+/* ---- первый экран ---- */
+.hero{padding:56px 0 40px;background:radial-gradient(900px 420px at 85% 10%,#e6e1ff 0,transparent 60%),radial-gradient(700px 380px at 0% 80%,#ffe9dc 0,transparent 60%)}
+.hero .wrap{display:grid;grid-template-columns:1.05fr 1fr;gap:56px;align-items:center}
+.kicker{display:inline-block;font-size:14px;font-weight:600;color:var(--a);background:var(--soft);padding:6px 12px;border-radius:999px}
+h1{font-size:clamp(34px,4.6vw,54px);line-height:1.08;letter-spacing:-.02em;margin:16px 0 18px}
+.lead{font-size:19px;color:var(--muted);margin:0 0 28px;max-width:34em}
+.cta{display:inline-flex;align-items:center;gap:12px;padding:18px 28px;border-radius:16px;border:0;cursor:pointer;
+  background:linear-gradient(135deg,var(--a2),var(--a));color:#fff;font:600 20px/1.2 inherit;text-decoration:none;
+  box-shadow:0 12px 28px rgba(109,94,252,.38);transition:transform .15s,box-shadow .15s}
+.cta:hover{transform:translateY(-2px);box-shadow:0 16px 34px rgba(109,94,252,.45)}
+.cta .arrow{display:grid;place-items:center;width:32px;height:32px;border-radius:50%;background:rgba(255,255,255,.22);font-size:18px}
+.meta{margin:14px 0 0;font-size:15px;color:var(--muted)}
+.next{display:none;margin:16px 0 0;padding:12px 16px;border-radius:14px;background:#e8f8ef;color:#145c34;font-weight:600}
+.next.show{display:block}
+.again{margin:22px 0 0;font-size:15px;color:var(--muted);max-width:34em}
+
+/* картинка: видео с кнопкой и панель загрузок, как в расширении */
+.demo{position:relative}
+.video{position:relative;aspect-ratio:16/9;border-radius:22px;overflow:hidden;box-shadow:0 24px 60px rgba(30,20,90,.28);
+  background:linear-gradient(180deg,#221b4d 0,#5b4bd8 48%,#ff9e7a 100%)}
+.video .sun{position:absolute;left:62%;top:30%;width:76px;height:76px;border-radius:50%;background:#ffd9a0;box-shadow:0 0 60px #ffcf8a}
+.video .hill1{position:absolute;inset:auto 0 0 0;height:48%;background:#2b2160;clip-path:polygon(0 60%,18% 25%,34% 52%,52% 10%,70% 46%,86% 22%,100% 40%,100% 100%,0 100%)}
+.video .hill2{position:absolute;inset:auto 0 0 0;height:30%;background:#171236;clip-path:polygon(0 45%,22% 20%,45% 55%,66% 18%,100% 50%,100% 100%,0 100%)}
+.video .play{position:absolute;left:50%;top:50%;width:68px;height:68px;margin:-34px 0 0 -34px;border-radius:50%;background:rgba(255,255,255,.2);backdrop-filter:blur(4px)}
+.video .play:after{content:"";position:absolute;left:27px;top:21px;border-left:20px solid #fff;border-top:13px solid transparent;border-bottom:13px solid transparent}
+.video .bar{position:absolute;left:16px;right:16px;bottom:14px;height:4px;border-radius:2px;background:rgba(255,255,255,.3)}
+.video .bar:before{content:"";position:absolute;left:0;top:0;bottom:0;width:38%;border-radius:2px;background:#fff}
+.dlbtn{position:absolute;right:16px;top:16px;display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 16px 0 7px;
+  border:1px solid rgba(255,255,255,.2);border-radius:999px;background:rgba(20,21,31,.82);color:#fff;font-size:14px;font-weight:600;
+  box-shadow:0 4px 14px rgba(0,0,0,.35);animation:bob 3s ease-in-out infinite}
+.dlbtn i{display:grid;place-items:center;width:25px;height:25px;border-radius:50%;background:var(--a);font-style:normal;font-size:14px}
+@keyframes bob{50%{transform:translateY(-3px)}}
+.panel{position:absolute;right:-14px;bottom:-34px;width:min(330px,82%);background:#14151f;color:#eef0f7;border:1px solid #2c2f45;
+  border-radius:16px;box-shadow:0 18px 44px rgba(0,0,0,.35);overflow:hidden;font-size:13.5px;line-height:1.4}
+.panel .head{display:flex;align-items:center;gap:8px;padding:10px 13px;background:#1d1f2e;font-weight:600}
+.panel .logo{display:grid;place-items:center;width:20px;height:20px;border-radius:6px;background:linear-gradient(135deg,var(--a2),var(--a));font-size:12px}
+.panel .row{padding:10px 13px;border-top:1px solid #23253a}
+.panel .name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.panel .sub{color:#9aa0bd;font-size:12.5px;margin-top:4px;display:flex;align-items:center;gap:8px}
+.panel .track{flex:1;height:5px;border-radius:3px;background:#2a2c40;overflow:hidden}
+.panel .track b{display:block;height:100%;width:64%;background:linear-gradient(90deg,var(--a),var(--a2));animation:grow 4s ease-in-out infinite alternate}
+@keyframes grow{from{width:38%}to{width:86%}}
+.panel .ok{color:#3ecf8e}
+
+/* ---- разделы ---- */
+section{scroll-margin-top:80px}
+.sec{padding:84px 0 20px}
+.sec-h{font-size:clamp(28px,3.4vw,40px);letter-spacing:-.015em;line-height:1.15;margin:0 0 10px}
+.sec-p{color:var(--muted);font-size:18px;margin:0 0 36px;max-width:40em}
+
+/* шаги */
+.step{display:grid;grid-template-columns:1fr 1.05fr;gap:40px;align-items:center;background:var(--card);border:1px solid var(--line);
+  border-radius:var(--r);padding:34px;margin:0 0 22px;box-shadow:var(--shadow)}
+.num{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:14px;background:linear-gradient(135deg,var(--a2),var(--a));color:#fff;font-weight:700;font-size:20px;margin-bottom:14px}
+.step h3{font-size:25px;line-height:1.2;margin:0 0 12px;letter-spacing:-.01em}
+.step p{margin:0 0 12px;color:#3a3651}
+.step .small{font-size:15px;color:var(--muted)}
+.copy{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:8px}
+.copy button{border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 12px;font:600 14px/1 inherit;color:var(--a);cursor:pointer}
+.copy button:hover{background:var(--soft)}
+.copy button.done{color:var(--ok)}
+.step.final{background:linear-gradient(135deg,#f1fff7,#fff 60%);border-color:#cdeedb}
+.step.final .num{background:linear-gradient(135deg,#43d68a,var(--ok))}
+
+/* «картинки» окон: нарисованы, подсвечено то, что нажать */
+.mock{border-radius:14px;box-shadow:0 14px 34px rgba(30,20,90,.16);overflow:hidden;font-size:14px;line-height:1.35;user-select:none}
+.hl{position:relative;outline:3px solid var(--hl);outline-offset:3px;animation:ring 1.6s ease-in-out infinite}
+@keyframes ring{50%{outline-color:rgba(255,138,31,.25)}}
+.tap{position:absolute;right:-16px;bottom:-22px;font-size:26px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25));pointer-events:none}
+/* 1: загрузка в Chrome */
+.m-dl{background:#fff;border:1px solid #dedbe9;max-width:380px;margin-left:auto}
+.m-dl .t{padding:12px 16px;font-weight:600;border-bottom:1px solid #eeeaf6}
+.m-dl .f{display:flex;gap:12px;padding:16px}
+.m-dl .ico{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#fde7e7;color:#c62828;font-weight:700}
+.m-dl small{display:block;color:#c62828;margin-top:2px}
+.m-dl .bt{display:flex;justify-content:flex-end;gap:10px;padding:0 16px 16px}
+.btn{display:inline-block;padding:8px 16px;border-radius:999px;border:1px solid #cfcae3;background:#fff;color:#1a56d6;font-weight:600}
+.btn.fill{background:#1a56d6;border-color:#1a56d6;color:#fff}
+/* 2: SmartScreen */
+.m-ss{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.ss{background:#0a66c2;color:#fff;padding:18px 18px 16px;border-radius:10px;min-height:205px;display:flex;flex-direction:column}
+.ss h4{margin:0 0 10px;font-size:18px;font-weight:600;line-height:1.2}
+.ss p{margin:0 0 10px;font-size:12.5px;opacity:.9}
+.ss .lnk{text-decoration:underline;font-size:13px;align-self:flex-start}
+.ss .bts{margin-top:auto;display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.ss .b{padding:6px 12px;border:1px solid rgba(255,255,255,.7);font-size:12.5px;font-weight:600}
+.ss .k{opacity:.75;font-size:12px}
+.arrowto{display:none}
+/* 3: окно установщика */
+.m-con{background:#0c0c0c;color:#d6d6d6;font:13px/1.55 Consolas,"Cascadia Mono",monospace}
+.m-con .bar{display:flex;align-items:center;gap:8px;background:#fff;color:#222;padding:8px 12px;font:13px "Segoe UI",sans-serif}
+.m-con .bar span{margin-left:auto;letter-spacing:12px;color:#555}
+.m-con .body{padding:14px 16px 18px}
+.m-con .g{color:#3ee07f}
+.m-con .cur{display:inline-block;width:8px;height:15px;background:#d6d6d6;vertical-align:-2px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+/* 4: страница расширений */
+.m-ext{background:#fff;border:1px solid #dedbe9}
+.m-ext .t{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid #eeeaf6}
+.m-ext .t .h{font-size:18px}
+.m-ext .t .s{flex:1;max-width:170px;height:30px;border-radius:15px;background:#f1f0f6;color:#888;display:flex;align-items:center;padding:0 12px;font-size:12.5px;white-space:nowrap;overflow:hidden}
+.m-ext .dev{margin-left:auto;display:flex;align-items:center;gap:8px;padding:4px 6px;border-radius:8px}
+.tg{width:36px;height:20px;border-radius:10px;background:#1a56d6;position:relative;flex:none}
+.tg:after{content:"";position:absolute;right:3px;top:3px;width:14px;height:14px;border-radius:50%;background:#fff}
+.m-ext .row{display:flex;flex-wrap:wrap;gap:10px;padding:14px 16px;border-bottom:1px solid #eeeaf6}
+.m-ext .row .btn{font-size:13px;padding:7px 13px}
+.m-ext .empty{height:70px;background:repeating-linear-gradient(90deg,#f6f5fb 0 120px,#fff 120px 132px)}
+/* 5: выбор папки */
+.m-fd{background:#fff;border:1px solid #dedbe9}
+.m-fd .t{padding:9px 14px;font-size:13px;border-bottom:1px solid #eee}
+.m-fd .addr{margin:10px 14px;padding:7px 10px;border:1px solid #d6d6d6;border-radius:4px;font-size:12.5px;color:#444;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.m-fd .files{margin:0 14px;height:62px;border:1px solid #eee;border-radius:4px;background:linear-gradient(#fafafa,#fff)}
+.m-fd .f{display:flex;align-items:center;gap:10px;padding:12px 14px}
+.m-fd .f .in{flex:1;padding:6px 9px;border:1px solid #1a56d6;border-radius:4px;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;background:#f5f8ff}
+.m-fd .bt{display:flex;justify-content:flex-end;gap:10px;padding:0 14px 14px}
+.m-fd .wb{padding:6px 16px;border:1px solid #bbb;border-radius:4px;font-size:13px;background:#fdfdfd}
+.m-fd .wb.p{border-color:#1a56d6;background:#1a56d6;color:#fff}
+.keys{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 0 14px;font-size:15px;color:var(--muted)}
+/* 6: карточка расширения */
+.m-card{background:#fff;border:1px solid #dedbe9;padding:18px;display:flex;gap:14px;align-items:flex-start;max-width:420px;margin-left:auto}
+.m-card img{width:48px;height:48px;border-radius:12px}
+.m-card .n{font-weight:600;font-size:16px}
+.m-card .v{color:#777;font-weight:400;font-size:13px;margin-left:6px}
+.m-card .d{color:#666;font-size:13px;margin:2px 0 12px}
+.m-card .bt{display:flex;align-items:center;gap:10px;font-size:13px;color:#1a56d6;font-weight:600}
+.m-card .bt .tg{margin-left:auto}
+
+/* как пользоваться */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:24px;box-shadow:var(--shadow)}
+.card .e{font-size:28px;line-height:1;margin-bottom:12px}
+.card h3{margin:0 0 8px;font-size:19px}
+.card p{margin:0;color:var(--muted);font-size:16px}
+
+/* помощь */
+.tip{background:var(--soft);border-radius:var(--r);padding:20px 24px;margin:0 0 22px;font-size:18px}
+details{background:var(--card);border:1px solid var(--line);border-radius:16px;margin:0 0 12px;box-shadow:0 2px 6px rgba(40,30,110,.04)}
+summary{cursor:pointer;list-style:none;padding:18px 54px 18px 22px;font-weight:600;position:relative}
+summary::-webkit-details-marker{display:none}
+summary:after{content:"+";position:absolute;right:22px;top:50%;transform:translateY(-50%);font-size:24px;font-weight:400;color:var(--a)}
+details[open] summary:after{content:"−"}
+details div{padding:0 22px 20px;color:#3a3651}
+.req{margin:30px 0 0;color:var(--muted);font-size:16px}
+
+footer{margin:80px 0 0;padding:36px 0 46px;border-top:1px solid var(--line);color:var(--muted);font-size:15px}
+footer p{margin:0 0 10px;max-width:52em}
+
+@media (max-width:900px){
+  .hero .wrap,.step{grid-template-columns:1fr}
+  .hero{padding-top:30px}
+  .demo{margin:10px 8px 46px}
+  .nav{display:none}
+  .step{padding:24px 20px;gap:26px}
+  .m-ss{grid-template-columns:1fr}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header class="top" id="top">
+  <div class="wrap">
+    <a class="brand" href="#"><img src="icon.png" alt="">Sprout Saver</a>
+    <nav class="nav">
+      <a href="#steps" data-i="nav_steps">Встановлення</a>
+      <a href="#use" data-i="nav_use">Як користуватися</a>
+      <a href="#help" data-i="nav_help">Допомога</a>
+    </nav>
+    <div class="langs" role="group" aria-label="Language">
+      <button data-lang="uk">УКР</button><button data-lang="ru">РУС</button><button data-lang="en">ENG</button>
+    </div>
+  </div>
+</header>
+
+<main>
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <span class="kicker" data-i="kicker">Розширення для браузера · безкоштовно</span>
+      <h1 data-i="hero_h">Завантажуйте відео й музику з будь-якого сайту</h1>
+      <p class="lead" data-i="hero_p">YouTube, Instagram, TikTok, Facebook, онлайн-курси й ще понад тисячу сайтів. Кнопка «Завантажити» з'являється прямо на відео, а музика зберігається в MP3.</p>
+      <a class="cta dl" href="install/SproutSaver-uk.bat" download="Встановити Sprout Saver.bat"><span class="arrow">↓</span><span data-i="cta">Завантажити установник</span></a>
+      <p class="meta" data-i="meta">Windows 10 і 11 · Chrome, Edge, Brave, Яндекс · близько 5 хвилин</p>
+      <p class="next" data-i="next">Файл завантажується. Тепер відкрийте його — крок 2 нижче ↓</p>
+      <p class="phone" data-i="phone">📱 Sprout Saver працює на комп'ютері з Windows 10 або 11. Відкрийте це посилання на комп'ютері — там усе встановиться за 5 хвилин.</p>
+      <p class="again" data-i="again">Уже встановлено, але щось не працює? Просто завантажте й запустіть установник ще раз — він сам усе перевірить і полагодить.</p>
+    </div>
+    <div class="demo" aria-hidden="true">
+      <div class="video">
+        <div class="sun"></div><div class="hill1"></div><div class="hill2"></div><div class="play"></div><div class="bar"></div>
+        <div class="dlbtn"><i>↓</i><span data-i="m_btn">Завантажити</span></div>
+      </div>
+      <div class="panel">
+        <div class="head"><span class="logo">↓</span><span data-i="m_panel">Завантаження</span></div>
+        <div class="row"><div class="name" data-i="m_file1">Урок 3. Композиція.mp4</div><div class="sub"><span class="track"><b></b></span>64%</div></div>
+        <div class="row"><div class="name" data-i="m_file2">♪ Улюблена пісня.mp3</div><div class="sub ok" data-i="m_done">✓ Готово — файл у «Завантаженнях»</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="steps">
+  <div class="wrap">
+    <h2 class="sec-h" data-i="steps_h">Встановлення за 5 кроків</h2>
+    <p class="sec-p" data-i="steps_p">Нічого складного: усю важку роботу установник робить сам. Просто йдіть по кроках і натискайте те, що підсвічено помаранчевим.</p>
+
+    <div class="step">
+      <div>
+        <span class="num">1</span>
+        <h3 data-i="s1_h">Завантажте установник</h3>
+        <p data-i="s1_p">Натисніть фіолетову кнопку. Якщо браузер попередить, що файл може бути небезпечним, — натисніть <b>«Зберегти»</b> (або «Усе одно зберегти»). Браузер так пише про будь-який установник.</p>
+        <a class="cta dl" href="install/SproutSaver-uk.bat" download="Встановити Sprout Saver.bat"><span class="arrow">↓</span><span data-i="cta">Завантажити установник</span></a>
+      </div>
+      <div class="mock m-dl" aria-hidden="true">
+        <div class="t" data-i="m1_t">Завантаження</div>
+        <div class="f"><span class="ico">!</span><div><span data-i="m1_file">Встановити Sprout Saver.bat</span><small data-i="m1_warn">Файл може бути небезпечним</small></div></div>
+        <div class="bt"><span class="btn" data-i="m1_del">Видалити</span><span class="btn fill hl" data-i="m1_keep">Зберегти</span></div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div>
+        <span class="num">2</span>
+        <h3 data-i="s2_h">Відкрийте завантажений файл</h3>
+        <p data-i="s2_p">Натисніть на нього у списку завантажень браузера (або знайдіть у папці «Завантаження» і двічі клацніть). Якщо з'явиться синє вікно — натисніть <b>«Докладніше»</b>, а потім <b>«Усе одно запустити»</b>.</p>
+        <p class="small" data-i="s2_s">Синє вікно — це звичайна перевірка Windows для програм, які скачали з інтернету.</p>
+      </div>
+      <div class="mock m-ss" aria-hidden="true" style="box-shadow:none;overflow:visible">
+        <div class="ss">
+          <h4 data-i="m2_h">Windows захистила ваш ПК</h4>
+          <p data-i="m2_p">Microsoft Defender SmartScreen запобіг запуску невідомої програми. Її запуск може становити загрозу для ПК.</p>
+          <span class="lnk hl" data-i="m2_more">Докладніше</span>
+          <div class="bts"><span class="b" data-i="m2_dont">Не запускати</span></div>
+        </div>
+        <div class="ss">
+          <h4 data-i="m2_h">Windows захистила ваш ПК</h4>
+          <p data-i="m2_p">Microsoft Defender SmartScreen запобіг запуску невідомої програми. Її запуск може становити загрозу для ПК.</p>
+          <p class="k" data-i="m2_pub">Видавець: Невідомий видавець</p>
+          <div class="bts"><span class="b hl" data-i="m2_run">Усе одно запустити</span><span class="b" data-i="m2_dont">Не запускати</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div>
+        <span class="num">3</span>
+        <h3 data-i="s3_h">Зачекайте 3–10 хвилин</h3>
+        <p data-i="s3_p">Відкриється чорне вікно. Нічого не натискайте — воно саме завантажить і налаштує все потрібне (близько 300 МБ). Коли з'явиться зелене <b>«Готово!»</b>, браузер сам відкриє сторінку розширень.</p>
+        <p class="small" data-i="s3_s">Вікно можна закрити після «Готово!». Сам файл установника потім можна видалити.</p>
+      </div>
+      <div class="mock m-con" aria-hidden="true">
+        <div class="bar">▪ <span data-i="m3_t" style="letter-spacing:0;color:#222;margin:0">Встановлення Sprout Saver</span><span>– ▢ ✕</span></div>
+        <div class="body">
+          <div data-i="m3_1">Завантажую Python (11 МБ)...</div>
+          <div data-i="m3_2">Завантажую yt-dlp (24 МБ)...</div>
+          <div data-i="m3_3">Завантажую ffmpeg (200 МБ, це найдовший крок)...</div>
+          <div data-i="m3_4">Реєструю помічника в браузері...</div>
+          <div>&nbsp;</div>
+          <div class="g" data-i="m3_ok">Готово! Залишилося один раз підключити розширення в браузері</div>
+          <span class="cur"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div>
+        <span class="num">4</span>
+        <h3 data-i="s4_h">Увімкніть «Режим розробника»</h3>
+        <p data-i="s4_p">На сторінці розширень увімкніть перемикач <b>«Режим розробника»</b> (праворуч угорі; в Edge — ліворуч). З'являться нові кнопки — натисніть <b>«Завантажити розпаковане розширення»</b>.</p>
+        <p class="small" data-i="s4_miss">Сторінка не відкрилася сама? Скопіюйте адресу і вставте в адресний рядок браузера:</p>
+        <div class="copy"><code>chrome://extensions</code><button data-copy="chrome://extensions" data-i="copy">Копіювати</button></div>
+      </div>
+      <div class="mock m-ext" aria-hidden="true">
+        <div class="t"><span>☰</span><span class="h" data-i="m4_h">Розширення</span><span class="s" data-i="m4_s">Пошук розширень</span>
+          <span class="dev hl"><span data-i="m4_dev">Режим розробника</span><span class="tg"></span></span></div>
+        <div class="row"><span class="btn hl" data-i="m4_load">Завантажити розпаковане розширення</span><span class="btn" data-i="m4_pack">Упакувати розширення</span><span class="btn" data-i="m4_upd">Оновити</span></div>
+        <div class="empty"></div>
+      </div>
+    </div>
+
+    <div class="step">
+      <div>
+        <span class="num">5</span>
+        <h3 data-i="s5_h">Вставте шлях і виберіть папку</h3>
+        <p data-i="s5_p">Відкриється вікно вибору папки. Нічого не шукайте — установник уже скопіював потрібний шлях. Натисніть <kbd>Ctrl</kbd> + <kbd>V</kbd>, потім <kbd>Enter</kbd>, потім кнопку <b>«Вибір папки»</b>.</p>
+        <p class="small" data-i="s5_miss">Не вставилось? Скопіюйте шлях звідси і вставте в поле «Папка»:</p>
+        <div class="copy"><code>%LOCALAPPDATA%\SproutSaver\extension</code><button data-copy="%LOCALAPPDATA%\SproutSaver\extension" data-i="copy">Копіювати</button></div>
+      </div>
+      <div>
+        <div class="keys" aria-hidden="true"><kbd>Ctrl</kbd>+<kbd>V</kbd> → <kbd>Enter</kbd> → <span data-i="m5_click">клік</span></div>
+        <div class="mock m-fd" aria-hidden="true">
+          <div class="t" data-i="m5_t">Виберіть каталог розширення</div>
+          <div class="addr">› Завантаження</div>
+          <div class="files"></div>
+          <div class="f"><span data-i="m5_f">Папка:</span><span class="in">C:\Users\…\AppData\Local\SproutSaver\extension</span></div>
+          <div class="bt"><span class="wb p hl" data-i="m5_ok">Вибір папки</span><span class="wb" data-i="m5_no">Скасувати</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="step final">
+      <div>
+        <span class="num">✓</span>
+        <h3 data-i="s6_h">Готово!</h3>
+        <p data-i="s6_p">З'явиться картка <b>Sprout Saver</b>. Оновіть відкриті сторінки (<kbd>F5</kbd>) — і на відео з'явиться кнопка «Завантажити».</p>
+        <p class="small" data-i="s6_s">Щоб значок розширення був завжди під рукою: значок пазла 🧩 праворуч від адресного рядка → шпилька біля Sprout Saver.</p>
+      </div>
+      <div class="mock m-card" aria-hidden="true">
+        <img src="icon.png" alt="">
+        <div style="flex:1">
+          <div class="n">Sprout Saver<span class="v">1.8</span></div>
+          <div class="d" data-i="m6_d">Завантаження відео й музики майже з будь-яких сайтів</div>
+          <div class="bt"><span data-i="m6_more">Докладніше</span><span data-i="m6_del">Видалити</span><span class="tg"></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="use">
+  <div class="wrap">
+    <h2 class="sec-h" data-i="use_h">Як користуватися</h2>
+    <p class="sec-p" data-i="use_p">Усе, що потрібно знати, — у п'яти картках.</p>
+    <div class="cards">
+      <div class="card"><div class="e">🎬</div><h3 data-i="u1_h">Кнопка на відео</h3><p data-i="u1_p">Наведіть мишку на відео — у кутку з'явиться кнопка «Завантажити». Натисніть — і файл почне качатися.</p></div>
+      <div class="card"><div class="e">🎵</div><h3 data-i="u2_h">Музика в MP3</h3><p data-i="u2_p">Натисніть значок Sprout Saver угорі браузера: там «MP3» для будь-якого відео й «Увесь плейлист» для плейлистів і альбомів YouTube та YouTube Music.</p></div>
+      <div class="card"><div class="e">📁</div><h3 data-i="u3_h">Куди зберігається</h3><p data-i="u3_p">У звичайну папку «Завантаження», відео — у форматі mp4. Внизу сторінки — панель: прогрес, пауза, скасування.</p></div>
+      <div class="card"><div class="e">✨</div><h3 data-i="u4_h">Оновлення — самі</h3><p data-i="u4_p">Коли вийде нова версія, на значку з'явиться червоний «!». Натисніть «Оновити» — і все.</p></div>
+      <div class="card"><div class="e">⚙️</div><h3 data-i="u5_h">Налаштування</h3><p data-i="u5_p">Значок розширення → «⚙ Налаштування»: коли показувати кнопку, у якому куті, колір, мова. Можна вимкнути кнопки на окремому сайті.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="help">
+  <div class="wrap">
+    <h2 class="sec-h" data-i="help_h">Якщо щось не так</h2>
+    <div class="tip" data-i="help_tip">💡 Найпростіше — <b>запустіть установник ще раз</b>. Він сам знайде, що зламалося, і полагодить, а вже завантажене вдруге не качатиме.</div>
+    <details><summary data-i="q1">Windows не дає запустити файл</summary><div data-i="a1">Клацніть по файлу правою кнопкою → «Властивості» → унизу поставте галочку «Розблокувати» → «OK». Потім запустіть його ще раз.</div></details>
+    <details><summary data-i="q2">Антивірус свариться або видалив файл</summary><div data-i="a2">Це хибна тривога на програму для завантаження відео. Дозвольте файл в антивірусі (або додайте папку <code>%LOCALAPPDATA%\SproutSaver</code> у винятки) і запустіть установник ще раз.</div></details>
+    <details><summary data-i="q3">Немає «Режиму розробника» або кнопки «Завантажити розпаковане»</summary><div data-i="a3">Найімовірніше, це робочий комп'ютер, і адміністратор заборонив розширення. На такому комп'ютері, на жаль, не вийде.</div></details>
+    <details><summary data-i="q4">Кнопка пише «Немає зв'язку — оновіть сторінку»</summary><div data-i="a4">Натисніть <kbd>F5</kbd> — сторінка оновиться, і все запрацює.</div></details>
+    <details><summary data-i="q5">У панелі помилка «native messaging host not found»</summary><div data-i="a5">Запустіть установник ще раз і перезапустіть браузер.</div></details>
+    <details><summary data-i="q6">Відео на незнайомому сайті не завантажилося</summary><div data-i="a6">Увімкніть відео, щоб воно пограло кілька секунд, натисніть значок Sprout Saver і завантажте рядок «Потік …».</div></details>
+    <details><summary data-i="q7">Червона кнопка «Помилки» на картці розширення</summary><div data-i="a7">Відкрийте її і натисніть «Видалити всі». Якщо розширення при цьому не працює — кругла стрілка на картці, потім <kbd>F5</kbd> на сторінці.</div></details>
+    <details><summary data-i="q8">Що не завантажується взагалі</summary><div data-i="a8">Netflix, Megogo, Sweet.tv та інші онлайн-кінотеатри: там відео захищене від копіювання.</div></details>
+    <details><summary data-i="q9">Як видалити</summary><div data-i="a9">На сторінці розширень натисніть «Видалити» на картці Sprout Saver. Потім вставте в адресний рядок Провідника <code>%LOCALAPPDATA%</code> і видаліть папку SproutSaver.</div></details>
+    <p class="req" data-i="req">Потрібно: Windows 10 або 11, браузер Chrome (або Edge, Brave, Яндекс), інтернет. Права адміністратора не потрібні.</p>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p data-i="f1">Sprout Saver — особистий проєкт для друзів і знайомих. Завантажуйте тільки те, що маєте право зберігати.</p>
+    <p data-i="f2">Якщо під час встановлення чи завантаження станеться помилка, програма сама надішле автору короткий звіт — без ваших файлів, посилань та імені. Так помилки виправляються швидше.</p>
+  </div>
+</footer>
+
+<script>
+// Русский и английский. Украинский — в разметке: при загрузке он запоминается из неё.
+const TEXTS = {
+  ru: {
+    title: "Sprout Saver — скачивание видео и музыки",
+    nav_steps: "Установка", nav_use: "Как пользоваться", nav_help: "Помощь",
+    kicker: "Расширение для браузера · бесплатно",
+    hero_h: "Скачивайте видео и музыку с любого сайта",
+    hero_p: "YouTube, Instagram, TikTok, Facebook, онлайн-курсы и ещё больше тысячи сайтов. Кнопка «Скачать» появляется прямо на видео, а музыка сохраняется в MP3.",
+    cta: "Скачать установщик",
+    meta: "Windows 10 и 11 · Chrome, Edge, Brave, Яндекс · около 5 минут",
+    next: "Файл скачивается. Теперь откройте его — шаг 2 ниже ↓",
+    phone: "📱 Sprout Saver работает на компьютере с Windows 10 или 11. Откройте эту ссылку на компьютере — там всё установится за 5 минут.",
+    again: "Уже установлено, но что-то не работает? Просто скачайте и запустите установщик ещё раз — он сам всё проверит и починит.",
+    m_btn: "Скачать", m_panel: "Загрузки", m_file1: "Урок 3. Композиция.mp4", m_file2: "♪ Любимая песня.mp3", m_done: "✓ Готово — файл в «Загрузках»",
+    steps_h: "Установка за 5 шагов",
+    steps_p: "Ничего сложного: всю тяжёлую работу установщик делает сам. Просто идите по шагам и нажимайте то, что подсвечено оранжевым.",
+    s1_h: "Скачайте установщик",
+    s1_p: "Нажмите фиолетовую кнопку. Если браузер предупредит, что файл может быть опасен, — нажмите <b>«Сохранить»</b> (или «Всё равно сохранить»). Браузер так пишет про любой установщик.",
+    m1_t: "Скачанные файлы", m1_file: "Установить Sprout Saver.bat", m1_warn: "Файл может быть опасен", m1_del: "Удалить", m1_keep: "Сохранить",
+    s2_h: "Откройте скачанный файл",
+    s2_p: "Нажмите на него в списке загрузок браузера (или найдите в папке «Загрузки» и дважды щёлкните). Если появится синее окно — нажмите <b>«Подробнее»</b>, затем <b>«Выполнить в любом случае»</b>.",
+    s2_s: "Синее окно — это обычная проверка Windows для программ, скачанных из интернета.",
+    m2_h: "Система Windows защитила ваш компьютер",
+    m2_p: "Фильтр SmartScreen в Microsoft Defender предотвратил запуск неопознанного приложения, которое может подвергнуть компьютер риску.",
+    m2_more: "Подробнее", m2_pub: "Издатель: Неизвестный издатель", m2_run: "Выполнить в любом случае", m2_dont: "Не выполнять",
+    s3_h: "Подождите 3–10 минут",
+    s3_p: "Откроется чёрное окно. Ничего не нажимайте — оно само скачает и настроит всё нужное (около 300 МБ). Когда появится зелёное <b>«Готово!»</b>, браузер сам откроет страницу расширений.",
+    s3_s: "Окно можно закрыть после «Готово!». Сам файл установщика потом можно удалить.",
+    m3_t: "Установка Sprout Saver", m3_1: "Скачиваю Python (11 МБ)...", m3_2: "Скачиваю yt-dlp (24 МБ)...",
+    m3_3: "Скачиваю ffmpeg (200 МБ, это самый долгий шаг)...", m3_4: "Регистрирую помощника в браузере...",
+    m3_ok: "Готово! Осталось один раз подключить расширение в браузере",
+    s4_h: "Включите «Режим разработчика»",
+    s4_p: "На странице расширений включите переключатель <b>«Режим разработчика»</b> (справа вверху; в Edge — слева). Появятся новые кнопки — нажмите <b>«Загрузить распакованное расширение»</b>.",
+    s4_miss: "Страница не открылась сама? Скопируйте адрес и вставьте в адресную строку браузера:",
+    copy: "Копировать", copied: "Скопировано ✓",
+    m4_h: "Расширения", m4_s: "Поиск расширений", m4_dev: "Режим разработчика",
+    m4_load: "Загрузить распакованное расширение", m4_pack: "Упаковать расширение", m4_upd: "Обновить",
+    s5_h: "Вставьте путь и выберите папку",
+    s5_p: "Откроется окно выбора папки. Ничего не ищите — установщик уже скопировал нужный путь. Нажмите <kbd>Ctrl</kbd> + <kbd>V</kbd>, потом <kbd>Enter</kbd>, потом кнопку <b>«Выбор папки»</b>.",
+    s5_miss: "Не вставилось? Скопируйте путь отсюда и вставьте в поле «Папка»:",
+    m5_click: "щелчок", m5_t: "Выберите каталог расширения", m5_f: "Папка:", m5_ok: "Выбор папки", m5_no: "Отмена",
+    s6_h: "Готово!",
+    s6_p: "Появится карточка <b>Sprout Saver</b>. Обновите открытые страницы (<kbd>F5</kbd>) — и на видео появится кнопка «Скачать».",
+    s6_s: "Чтобы значок расширения был всегда под рукой: значок пазла 🧩 справа от адресной строки → булавка рядом с Sprout Saver.",
+    m6_d: "Скачивание видео и музыки почти с любых сайтов", m6_more: "Подробнее", m6_del: "Удалить",
+    use_h: "Как пользоваться", use_p: "Всё, что нужно знать, — в пяти карточках.",
+    u1_h: "Кнопка на видео", u1_p: "Наведите мышь на видео — в углу появится кнопка «Скачать». Нажмите — и файл начнёт скачиваться.",
+    u2_h: "Музыка в MP3", u2_p: "Нажмите значок Sprout Saver вверху браузера: там «MP3» для любого видео и «Весь плейлист» для плейлистов и альбомов YouTube и YouTube Music.",
+    u3_h: "Куда сохраняется", u3_p: "В обычную папку «Загрузки», видео — в формате mp4. Внизу страницы — панель: прогресс, пауза, отмена.",
+    u4_h: "Обновления — сами", u4_p: "Когда выйдет новая версия, на значке появится красный «!». Нажмите «Обновить» — и всё.",
+    u5_h: "Настройки", u5_p: "Значок расширения → «⚙ Настройки»: когда показывать кнопку, в каком углу, цвет, язык. Можно отключить кнопки на отдельном сайте.",
+    help_h: "Если что-то не так",
+    help_tip: "💡 Проще всего — <b>запустите установщик ещё раз</b>. Он сам найдёт, что сломалось, и починит, а уже скачанное второй раз качать не будет.",
+    q1: "Windows не даёт запустить файл", a1: "Нажмите по файлу правой кнопкой → «Свойства» → внизу поставьте галочку «Разблокировать» → «ОК». Потом запустите его ещё раз.",
+    q2: "Антивирус ругается или удалил файл", a2: "Это ложная тревога на программу для скачивания видео. Разрешите файл в антивирусе (или добавьте папку <code>%LOCALAPPDATA%\\SproutSaver</code> в исключения) и запустите установщик ещё раз.",
+    q3: "Нет «Режима разработчика» или кнопки «Загрузить распакованное»", a3: "Скорее всего, это рабочий компьютер, и администратор запретил расширения. На таком компьютере, к сожалению, не получится.",
+    q4: "Кнопка пишет «Нет связи — обновите страницу»", a4: "Нажмите <kbd>F5</kbd> — страница обновится, и всё заработает.",
+    q5: "В панели ошибка «native messaging host not found»", a5: "Запустите установщик ещё раз и перезапустите браузер.",
+    q6: "Видео на незнакомом сайте не скачалось", a6: "Включите видео, чтобы оно поиграло несколько секунд, нажмите значок Sprout Saver и скачайте строку «Поток …».",
+    q7: "Красная кнопка «Ошибки» на карточке расширения", a7: "Откройте её и нажмите «Удалить все». Если расширение при этом не работает — круглая стрелка на карточке, потом <kbd>F5</kbd> на странице.",
+    q8: "Что не скачивается вообще", a8: "Netflix, Megogo, Sweet.tv и другие онлайн-кинотеатры: там видео защищено от копирования.",
+    q9: "Как удалить", a9: "На странице расширений нажмите «Удалить» на карточке Sprout Saver. Потом вставьте в адресную строку Проводника <code>%LOCALAPPDATA%</code> и удалите папку SproutSaver.",
+    req: "Нужно: Windows 10 или 11, браузер Chrome (или Edge, Brave, Яндекс), интернет. Права администратора не нужны.",
+    f1: "Sprout Saver — личный проект для друзей и знакомых. Скачивайте только то, что вправе сохранять.",
+    f2: "Если при установке или скачивании случится ошибка, программа сама отправит автору короткий отчёт — без ваших файлов, ссылок и имени. Так ошибки исправляются быстрее.",
+  },
+  en: {
+    title: "Sprout Saver — download videos and music",
+    nav_steps: "Setup", nav_use: "How to use", nav_help: "Help",
+    kicker: "Browser extension · free",
+    hero_h: "Download videos and music from almost any site",
+    hero_p: "YouTube, Instagram, TikTok, Facebook, online courses and over a thousand other sites. A Download button appears right on the video, and music is saved as MP3.",
+    cta: "Download the installer",
+    meta: "Windows 10 and 11 · Chrome, Edge, Brave, Yandex · about 5 minutes",
+    next: "The file is downloading. Now open it — step 2 below ↓",
+    phone: "📱 Sprout Saver works on a Windows 10 or 11 computer. Open this link on a computer — setup takes about 5 minutes.",
+    again: "Already installed but something doesn't work? Just download and run the installer again — it checks and fixes everything by itself.",
+    m_btn: "Download", m_panel: "Downloads", m_file1: "Lesson 3. Composition.mp4", m_file2: "♪ Favourite song.mp3", m_done: "✓ Done — file in Downloads",
+    steps_h: "Setup in 5 steps",
+    steps_p: "Nothing complicated: the installer does all the hard work. Just follow the steps and click what is highlighted in orange.",
+    s1_h: "Download the installer",
+    s1_p: "Click the purple button. If the browser warns that the file may be dangerous, click <b>“Keep”</b> (or “Keep anyway”). Browsers say this about every installer.",
+    m1_t: "Recent downloads", m1_file: "Install Sprout Saver.bat", m1_warn: "This file may be dangerous", m1_del: "Delete", m1_keep: "Keep",
+    s2_h: "Open the downloaded file",
+    s2_p: "Click it in the browser's downloads list (or find it in the Downloads folder and double-click). If a blue window appears, click <b>“More info”</b>, then <b>“Run anyway”</b>.",
+    s2_s: "The blue window is a normal Windows check for programs downloaded from the internet.",
+    m2_h: "Windows protected your PC",
+    m2_p: "Microsoft Defender SmartScreen prevented an unrecognized app from starting. Running this app might put your PC at risk.",
+    m2_more: "More info", m2_pub: "Publisher: Unknown publisher", m2_run: "Run anyway", m2_dont: "Don't run",
+    s3_h: "Wait 3–10 minutes",
+    s3_p: "A black window opens. Don't click anything — it downloads and sets up everything by itself (about 300 MB). When the green <b>“Done!”</b> appears, the browser opens the extensions page by itself.",
+    s3_s: "You can close the window after “Done!” and delete the installer file.",
+    m3_t: "Sprout Saver setup", m3_1: "Downloading Python (11 MB)...", m3_2: "Downloading yt-dlp (24 MB)...",
+    m3_3: "Downloading ffmpeg (200 MB, the longest step)...", m3_4: "Registering the helper in the browser...",
+    m3_ok: "Done! Now add the extension to your browser once",
+    s4_h: "Turn on “Developer mode”",
+    s4_p: "On the extensions page turn on <b>“Developer mode”</b> (top right; in Edge — on the left). New buttons appear — click <b>“Load unpacked”</b>.",
+    s4_miss: "The page didn't open by itself? Copy the address and paste it into the browser's address bar:",
+    copy: "Copy", copied: "Copied ✓",
+    m4_h: "Extensions", m4_s: "Search extensions", m4_dev: "Developer mode",
+    m4_load: "Load unpacked", m4_pack: "Pack extension", m4_upd: "Update",
+    s5_h: "Paste the path and select the folder",
+    s5_p: "A folder window opens. Don't search for anything — the installer has already copied the path. Press <kbd>Ctrl</kbd> + <kbd>V</kbd>, then <kbd>Enter</kbd>, then <b>“Select Folder”</b>.",
+    s5_miss: "Nothing pasted? Copy the path from here and paste it into the “Folder” field:",
+    m5_click: "click", m5_t: "Select the extension directory", m5_f: "Folder:", m5_ok: "Select Folder", m5_no: "Cancel",
+    s6_h: "Done!",
+    s6_p: "A <b>Sprout Saver</b> card appears. Reload open pages (<kbd>F5</kbd>) — and videos get a Download button.",
+    s6_s: "To keep the extension icon handy: the puzzle icon 🧩 to the right of the address bar → the pin next to Sprout Saver.",
+    m6_d: "Download videos and music from almost any site", m6_more: "Details", m6_del: "Remove",
+    use_h: "How to use", use_p: "Everything you need to know, in five cards.",
+    u1_h: "Button on videos", u1_p: "Hover over a video — a Download button appears in the corner. Click it and the file starts downloading.",
+    u2_h: "Music as MP3", u2_p: "Click the Sprout Saver icon at the top of the browser: there is “MP3” for any video and “Whole playlist” for YouTube and YouTube Music playlists and albums.",
+    u3_h: "Where files go", u3_p: "To your usual Downloads folder, videos as mp4. A panel at the bottom of the page shows progress, pause and cancel.",
+    u4_h: "Updates by themselves", u4_p: "When a new version comes out, a red “!” appears on the icon. Click “Update” — that's it.",
+    u5_h: "Settings", u5_p: "Extension icon → “⚙ Settings”: when to show the button, which corner, colour, language. You can turn the buttons off on a specific site.",
+    help_h: "If something goes wrong",
+    help_tip: "💡 The easiest fix: <b>run the installer again</b>. It finds what is broken and repairs it, without downloading again what is already there.",
+    q1: "Windows won't let me run the file", a1: "Right-click the file → “Properties” → tick “Unblock” at the bottom → “OK”. Then run it again.",
+    q2: "The antivirus complains or deleted the file", a2: "It's a false alarm about a video downloader. Allow the file in the antivirus (or add the <code>%LOCALAPPDATA%\\SproutSaver</code> folder to exclusions) and run the installer again.",
+    q3: "There is no “Developer mode” or “Load unpacked”", a3: "Most likely it's a work computer and the administrator has blocked extensions. Unfortunately it won't work there.",
+    q4: "The button says “No connection — reload the page”", a4: "Press <kbd>F5</kbd> — the page reloads and everything works.",
+    q5: "The panel shows “native messaging host not found”", a5: "Run the installer again and restart the browser.",
+    q6: "A video on an unfamiliar site didn't download", a6: "Play the video for a few seconds, click the Sprout Saver icon and download the “Stream …” line.",
+    q7: "A red “Errors” button on the extension card", a7: "Open it and click “Clear all”. If the extension doesn't work, click the round arrow on the card, then <kbd>F5</kbd> on the page.",
+    q8: "What can't be downloaded at all", a8: "Netflix and other streaming services: their videos are copy-protected.",
+    q9: "How to remove it", a9: "On the extensions page click “Remove” on the Sprout Saver card. Then paste <code>%LOCALAPPDATA%</code> into the File Explorer address bar and delete the SproutSaver folder.",
+    req: "You need: Windows 10 or 11, Chrome (or Edge, Brave, Yandex), internet. No administrator rights needed.",
+    f1: "Sprout Saver is a personal project for friends. Only download what you have the right to keep.",
+    f2: "If an error happens during setup or a download, the program sends the author a short report — without your files, links or name. That way errors get fixed faster.",
+  },
+};
+const FILES = {
+  uk: ["install/SproutSaver-uk.bat", "Встановити Sprout Saver.bat"],
+  ru: ["install/SproutSaver-ru.bat", "Установить Sprout Saver.bat"],
+  en: ["install/SproutSaver-en.bat", "Install Sprout Saver.bat"],
+};
+
+// Украинский — из разметки
+const nodes = [...document.querySelectorAll("[data-i]")];
+TEXTS.uk = { title: document.title };
+for (const n of nodes) TEXTS.uk[n.dataset.i] ??= n.innerHTML;
+
+function setLang(lang, remember) {
+  const t = TEXTS[lang];
+  document.documentElement.lang = lang;
+  document.title = t.title;
+  for (const n of nodes) if (t[n.dataset.i] !== undefined) n.innerHTML = t[n.dataset.i];
+  for (const a of document.querySelectorAll("a.dl")) { a.href = FILES[lang][0]; a.download = FILES[lang][1]; }
+  for (const b of document.querySelectorAll(".langs button")) b.classList.toggle("on", b.dataset.lang === lang);
+  if (remember) {
+    try { localStorage.setItem("lang", lang); } catch {}
+    history.replaceState(null, "", "?lang=" + lang + location.hash);
+  }
+}
+
+// Язык: ?lang= в ссылке → выбранный раньше → язык браузера → английский
+let lang = new URLSearchParams(location.search).get("lang");
+try { lang = TEXTS[lang] ? lang : localStorage.getItem("lang"); } catch {}
+if (!TEXTS[lang]) {
+  const browser = (navigator.languages || [navigator.language || ""]).map((l) => l.slice(0, 2).toLowerCase());
+  lang = browser.find((l) => TEXTS[l]) || "en";
+}
+setLang(lang, false);
+for (const b of document.querySelectorAll(".langs button")) b.addEventListener("click", () => setLang(b.dataset.lang, true));
+
+// Телефон или не Windows: ставить надо на компьютере
+if (!/Windows NT/.test(navigator.userAgent)) document.body.classList.add("is-phone");
+
+// После нажатия «Скачать» — подсказка, что дальше
+for (const a of document.querySelectorAll("a.dl")) {
+  a.addEventListener("click", () => {
+    const next = document.querySelector(".next");
+    next.classList.add("show");
+    if (a.closest(".step")) document.querySelectorAll(".step")[1].scrollIntoView({ behavior: "smooth", block: "center" });
+  });
+}
+
+// Кнопки «Копировать»
+for (const b of document.querySelectorAll("[data-copy]")) {
+  b.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(b.dataset.copy); } catch { return; }
+    b.textContent = TEXTS[document.documentElement.lang].copied || "Скопійовано ✓";
+    b.classList.add("done");
+    setTimeout(() => { b.textContent = TEXTS[document.documentElement.lang].copy; b.classList.remove("done"); }, 2000);
+  });
+}
+TEXTS.uk.copied = "Скопійовано ✓";
+
+// Линия под шапкой, когда страница прокручена
+addEventListener("scroll", () => document.getElementById("top").classList.toggle("scrolled", scrollY > 8), { passive: true });
+</script>
+</body>
+</html>
