@@ -20,154 +20,167 @@
   var d = document.documentElement, t = null;
   try { t = localStorage.getItem("theme"); } catch (e) {}
   d.dataset.theme = t || (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark"); // непонятно — тёмная
-  document.getElementById("tc").content = d.dataset.theme === "dark" ? "#0e0e11" : "#f7f7f8";
+  document.getElementById("tc").content = d.dataset.theme === "dark" ? "#131318" : "#f7f7f8";
   d.classList.add("js");
   if (!/Windows NT/.test(navigator.userAgent)) d.classList.add("no-win");
 })();
 </script>
 <style>
+/* Правила — docs\UX-UI-правила.md. Все значения из токенов ниже: цвета по роли (тёмная тема меняет только их),
+   отступы по шкале 4/8, шрифты в rem (работает увеличение шрифта в браузере), движение — только transform и opacity.
+   Раскладка сначала для телефона (360), дальше 600, 1024 и 1440 px. */
 :root{
-  --bg:#f7f7f8;--surface:#fff;--sunk:#efeff2;--ink:#17171c;--muted:#5b5b67;--faint:#8a8a96;--line:#e3e3e8;
-  --accent:#5847e0;--accent-hover:#4b3bd2;--accent-soft:#efedfd;--accent-text:#4b3bd2;
-  --shadow:0 1px 2px rgba(23,23,28,.04),0 8px 24px rgba(23,23,28,.07);
-  --r-lg:20px;--r:14px;--r-sm:10px;
+  --bg:#f7f7f8;--surface:#fff;--sunk:#efeff2;--ink:#17171c;--muted:#5b5b67;--faint:#6e6e7a;--line:#e3e3e8;--ctl:#85858f;
+  --accent:#5847e0;--accent-hover:#4b3bd2;--accent-soft:#efedfd;--accent-text:#4b3bd2;--ok:#15803d;
+  --shadow:0 1px 2px rgba(23,23,28,.04),0 8px 24px rgba(23,23,28,.08);
+  --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;--s7:48px;--s8:64px;--s9:96px;
+  --r-s:4px;--r:8px;--r-l:12px;--r-xl:16px;
+  --t-xs:.75rem;--t-s:.875rem;--t-m:1rem;--t-l:1.25rem;--t-h3:1.5rem;--t-h2:2rem;--t-h1:2.5rem;
+  --lh-xs:1rem;--lh-s:1.25rem;--lh-m:1.5rem;--lh-l:1.75rem;--lh-h3:2rem;--lh-h2:2.5rem;--lh-h1:3rem;
+  --fast:.12s;--mid:.25s;--ease-out:cubic-bezier(.2,.8,.2,1);
+  --head:112px;
   --font:"Segoe UI Variable Text","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Roboto,Arial,sans-serif;
   --display:"Segoe UI Variable Display","Segoe UI",system-ui,-apple-system,"Helvetica Neue",Roboto,Arial,sans-serif;
   --mono:"Cascadia Mono",Consolas,ui-monospace,Menlo,monospace;
   /* окна Windows 11 */
   --w-bg:#f3f3f3;--w-surface:#fbfbfb;--w-ink:#1b1b1b;--w-sub:#616161;--w-line:#e5e5e5;--w-ctl:#fdfdfd;--w-ctl-line:#d6d6d6;
-  --w-accent:#005fb8;--w-accent-ink:#fff;--w-sel:#e9e9e9;--w-shadow:0 10px 34px rgba(0,0,0,.13),0 0 0 1px rgba(0,0,0,.07);
+  --w-accent:#005fb8;--w-accent-ink:#fff;--w-sel:#e9e9e9;--w-shadow:0 8px 32px rgba(0,0,0,.13),0 0 0 1px rgba(0,0,0,.07);
   /* Chrome */
   --c-strip:#dee1e6;--c-tab:#fff;--c-omni:#f0f2f4;--c-page:#f8f9fb;--c-card:#fff;--c-ink:#1f1f1f;--c-sub:#474747;
   --c-blue:#0b57d0;--c-blue-ink:#fff;--c-line:#c7c7c7;--c-off:#747775;--c-knob:#fff;--c-warn:#b3261e;
 }
 [data-theme=dark]{
-  --bg:#0e0e11;--surface:#17171b;--sunk:#202026;--ink:#ececf1;--muted:#a6a6b2;--faint:#73737e;--line:#2b2b32;
-  --accent:#6d5ff5;--accent-hover:#7d71ff;--accent-soft:#211e3b;--accent-text:#aaa1ff;
+  --bg:#131318;--surface:#1b1b21;--sunk:#24242b;--ink:#e6e6ec;--muted:#a6a6b2;--faint:#8b8b97;--line:#303038;--ctl:#73737e;
+  --accent:#6d5ff5;--accent-hover:#5e50e8;--accent-soft:#221f3d;--accent-text:#aaa1ff;--ok:#4ade80;
   --shadow:none;
   --w-bg:#202020;--w-surface:#272727;--w-ink:#f2f2f2;--w-sub:#c5c5c5;--w-line:#363636;--w-ctl:#2d2d2d;--w-ctl-line:#444;
-  --w-accent:#4cc2ff;--w-accent-ink:#000;--w-sel:#343434;--w-shadow:0 10px 34px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.08);
+  --w-accent:#4cc2ff;--w-accent-ink:#000;--w-sel:#343434;--w-shadow:0 8px 32px rgba(0,0,0,.5),0 0 0 1px rgba(255,255,255,.08);
   --c-strip:#1f1f1f;--c-tab:#3c3c3c;--c-omni:#282828;--c-page:#1f1f1f;--c-card:#2b2b2b;--c-ink:#e3e3e3;--c-sub:#c4c7c5;
   --c-blue:#a8c7fa;--c-blue-ink:#062e6f;--c-line:#5f6368;--c-off:#8e918f;--c-knob:#062e6f;--c-warn:#f2b8b5;
 }
 @property --p{syntax:"<integer>";inherits:false;initial-value:64}
 
+/* ---- основа ---- */
 *,*::before,*::after{box-sizing:border-box}
-html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;color-scheme:light;interpolate-size:allow-keywords}
+html{-webkit-text-size-adjust:100%;color-scheme:light}
 [data-theme=dark]{color-scheme:dark}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--font);-webkit-font-smoothing:antialiased;overflow-x:hidden}
-a{color:var(--accent-text);text-underline-offset:3px}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 var(--t-m)/var(--lh-m) var(--font);-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:var(--accent-text);text-decoration:underline;text-underline-offset:3px}
 p{text-wrap:pretty}
-.ic{width:1em;height:1em;fill:currentColor;flex:none;vertical-align:-.14em}
-.wrap{max-width:1160px;margin:0 auto;padding:0 max(24px,env(safe-area-inset-left))}
-:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-kbd{display:inline-block;min-width:1.9em;padding:0 7px;border:1px solid var(--line);border-bottom-width:2px;border-radius:7px;background:var(--surface);
-  font:600 .84em/1.75 var(--font);text-align:center;color:var(--ink);white-space:nowrap}
-code{font:500 .88em/1.4 var(--mono);background:var(--sunk);padding:3px 7px;border-radius:7px;overflow-wrap:anywhere}
+.ic{width:1em;height:1em;fill:currentColor;flex:none;vertical-align:-.125em}
+.wrap{max-width:calc(1200px + 2 * var(--s6));margin:0 auto;padding:0 max(var(--s4),env(safe-area-inset-left))}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+kbd{display:inline-block;min-width:1.75em;padding:0 var(--s1);border:1px solid var(--ctl);border-bottom-width:2px;border-radius:var(--r-s);background:var(--surface);
+  font:600 .875em/1.5 var(--font);text-align:center;color:var(--ink);white-space:nowrap}
+code{padding:0 var(--s1);border-radius:var(--r-s);background:var(--sunk);font:400 .875em/1.5 var(--mono);overflow-wrap:anywhere}
 .nw{white-space:nowrap}
-.ui{padding:1px 7px;border:1px solid var(--line);border-radius:7px;background:var(--surface);font-weight:600;font-size:.95em;
+.ui{padding:0 var(--s1);border:1px solid var(--line);border-radius:var(--r-s);background:var(--surface);font-weight:600;
   -webkit-box-decoration-break:clone;box-decoration-break:clone}
 [hidden]{display:none!important}
 
-/* ---- шапка ---- */
-.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 84%,transparent);
-  -webkit-backdrop-filter:saturate(1.4) blur(14px);backdrop-filter:saturate(1.4) blur(14px);border-bottom:1px solid transparent;transition:border-color .25s}
+/* ---- шапка: на телефоне и планшете меню вторым рядом, на компьютере в одну строку ---- */
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);
+  -webkit-backdrop-filter:saturate(1.4) blur(12px);backdrop-filter:saturate(1.4) blur(12px);border-bottom:1px solid transparent}
 .top.line{border-color:var(--line)}
-.top .wrap{display:flex;align-items:center;gap:8px;height:64px}
-.brand{display:flex;align-items:center;gap:10px;margin-right:auto;font:650 18px/1 var(--display);color:var(--ink);text-decoration:none;letter-spacing:-.01em;white-space:nowrap}
-.brand img{width:30px;height:30px;border-radius:8px}
-.nav{display:flex;gap:2px;margin-right:6px}
-.nav a{white-space:nowrap;padding:8px 12px;border-radius:var(--r-sm);color:var(--muted);text-decoration:none;font-size:15px;transition:background-color .15s,color .15s}
+/* телефон боком: шапка в два ряда съела бы треть экрана — пусть уезжает вместе со страницей */
+@media (max-height:500px) and (max-width:1023px){.top{position:static}:root{--head:16px}}
+.top .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;grid-template-areas:"brand chip theme langs" "nav nav nav nav";
+  align-items:center;column-gap:var(--s2)}
+.brand{grid-area:brand;display:flex;align-items:center;gap:var(--s2);min-width:0;height:56px;color:var(--ink);text-decoration:none;
+  font:700 var(--t-m)/1 var(--display);white-space:nowrap}
+.brand img{flex:none;width:28px;height:28px;border-radius:var(--r)}
+.nav{grid-area:nav;display:flex;justify-content:space-between;gap:var(--s1);margin:0 calc(-1 * var(--s2)) var(--s1)}
+.nav a{position:relative;display:inline-flex;align-items:center;min-height:40px;padding:0 var(--s2);border-radius:var(--r);
+  color:var(--muted);font-size:var(--t-s);text-decoration:none;white-space:nowrap}
 .nav a:hover{background:var(--sunk);color:var(--ink)}
-.nav a{position:relative}
-.nav a::after{content:"";position:absolute;left:12px;right:12px;bottom:3px;height:2px;border-radius:2px;background:var(--accent);transform:scaleX(0);transition:transform .25s}
+.nav a::after{content:"";position:absolute;left:var(--s2);right:var(--s2);bottom:var(--s1);height:2px;border-radius:1px;background:var(--accent);
+  transform:scaleX(0);transition:transform var(--mid) var(--ease-out)}
 .nav a.on{background:var(--accent-soft);color:var(--accent-text)}
 .nav a.on::after{transform:none}
-.chip{margin-right:4px;padding:6px 10px;border:1px solid var(--line);border-radius:999px;color:var(--muted);font:600 12.5px/1 var(--font);white-space:nowrap}
-.icon-btn{display:grid;place-items:center;width:38px;height:38px;padding:0;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface);
-  color:var(--ink);font-size:18px;cursor:pointer;transition:background-color .15s,transform .15s}
+.chip{grid-area:chip;display:none;padding:var(--s1) var(--s2);border:1px solid var(--line);border-radius:999px;color:var(--muted);
+  font:600 var(--t-xs)/var(--lh-xs) var(--font);white-space:nowrap}
+.icon-btn{grid-area:theme;display:grid;place-items:center;width:40px;height:40px;padding:0;border:1px solid var(--ctl);border-radius:var(--r);
+  background:var(--surface);color:var(--ink);font-size:20px;cursor:pointer}
 .icon-btn:hover{background:var(--sunk)}
-.icon-btn:active{transform:scale(.94)}
+.icon-btn:active{transform:scale(.98)}
 [data-theme=light] .theme .i-sun,[data-theme=dark] .theme .i-moon{display:none}
-.langs{display:flex;padding:3px;border:1px solid var(--line);border-radius:var(--r-sm);background:var(--surface)}
-.langs button{padding:7px 10px;border:0;border-radius:7px;background:none;color:var(--muted);font:600 13px/1 var(--font);cursor:pointer;transition:background-color .15s,color .15s}
-.langs button:hover{color:var(--ink)}
+.langs{grid-area:langs;display:flex;border:1px solid var(--ctl);border-radius:var(--r);background:var(--surface);overflow:hidden}
+.langs button{min-width:40px;height:38px;padding:0 var(--s2);border:0;background:none;color:var(--muted);font:600 var(--t-s)/1 var(--font);cursor:pointer}
+.langs button:hover{background:var(--sunk);color:var(--ink)}
 .langs button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-main{transition:opacity .18s}
+main{transition:opacity var(--fast)}
 .swapping main{opacity:.25}
 
 /* ---- первый экран ---- */
-.hero{padding:76px 0 64px}
-.hero .wrap{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:64px;align-items:center}
-h1{margin:0 0 20px;font:700 clamp(34px,4.6vw,54px)/1.06 var(--display);letter-spacing:-.028em;text-wrap:balance}
-.lead{margin:0 0 32px;max-width:31em;color:var(--muted);font-size:19px}
-.actions{display:flex;flex-wrap:wrap;align-items:center;gap:14px 24px}
-.btn{display:inline-flex;align-items:center;gap:14px;padding:13px 24px 13px 18px;border:0;border-radius:var(--r);background:var(--accent);color:#fff;
-  font:600 18px/1.2 var(--font);text-decoration:none;cursor:pointer;transition:background-color .15s,transform .15s}
+.hero{padding:var(--s6) 0 var(--s7)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s7)}
+h1{margin:0 0 var(--s4);font:700 var(--t-h2)/var(--lh-h2) var(--display);letter-spacing:-.02em;text-wrap:balance}
+.lead{max-width:32em;margin:0 0 var(--s6);color:var(--muted);font-size:var(--t-l);line-height:var(--lh-l)}
+.actions{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s4) var(--s5)}
+.btn{display:inline-flex;align-items:center;gap:var(--s3);min-height:48px;padding:var(--s3) var(--s5) var(--s3) var(--s4);border:0;border-radius:var(--r);
+  background:var(--accent);color:#fff;font:600 var(--t-m)/var(--lh-m) var(--font);text-align:left;text-decoration:none;cursor:pointer}
 .btn:hover{background:var(--accent-hover)}
-.btn:active{transform:translateY(1px) scale(.99)}
-.btn>.ic{font-size:24px;transition:transform .25s}
-.btn:hover>.ic{transform:translateY(2px)}
-.btn small{display:block;margin-top:3px;font:500 13px/1.2 var(--font);opacity:.8}
-.link{display:inline-flex;align-items:center;gap:6px;color:var(--ink);font-weight:600;text-decoration:none}
-.link .ic{color:var(--muted);transition:transform .2s}
-.link:hover .ic{transform:translateY(3px)}
-.next{display:none;align-items:flex-start;gap:10px;margin:18px 0 0;padding:12px 14px;border-radius:var(--r-sm);background:var(--accent-soft);font-size:15.5px;max-width:31em}
-.next .ic{margin-top:3px;color:var(--accent-text)}
-.next.show{display:flex;animation:pop .4s cubic-bezier(.2,.8,.2,1)}
-@keyframes pop{from{opacity:0;transform:translateY(-6px)}}
-.win-only{}
+.btn:active{transform:scale(.98)}
+.btn>.ic{font-size:24px}
+.btn small{display:block;font:400 var(--t-xs)/var(--lh-xs) var(--font)}
+.link{display:inline-flex;align-items:center;gap:var(--s2);min-height:48px;color:var(--ink);font-weight:600;
+  text-decoration:underline;text-decoration-color:var(--accent);text-underline-offset:4px}
+.link .ic{color:var(--muted)}
+.next{display:none;align-items:flex-start;gap:var(--s3);max-width:32em;margin:var(--s4) 0 0;padding:var(--s3) var(--s4);border-radius:var(--r);background:var(--accent-soft)}
+.next .ic{margin-top:var(--s1);color:var(--accent-text)}
+.next.show{display:flex;animation:pop var(--mid) var(--ease-out)}
+@keyframes pop{from{opacity:0;transform:translateY(-8px)}}
 .nowin-only,.pc{display:none}
 .no-win .win-only{display:none!important}
 .no-win .nowin-only{display:flex}
 .no-win .pc{display:block}
-.pc{margin:0 0 26px;padding:18px 20px;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--surface);max-width:31em}
-.pc-h{display:flex;align-items:center;gap:10px;margin:0 0 6px;font-weight:650}
-.pc-h .ic{font-size:22px;color:var(--accent-text)}
-.pc p{margin:0 0 16px;color:var(--muted);font-size:16px}
-.pc .btn{padding:11px 18px;font-size:16px}
-.pc .btn>.ic{font-size:20px}
-.pc .url{display:block;margin-top:12px;color:var(--faint);font:12.5px/1.4 var(--mono);overflow-wrap:anywhere}
+.pc{max-width:32em;margin:0 0 var(--s5);padding:var(--s4) var(--s5);border:1px solid var(--line);border-radius:var(--r-xl);background:var(--surface)}
+.pc-h{display:flex;align-items:center;gap:var(--s3);margin:0 0 var(--s2);font-weight:600}
+.pc-h .ic{font-size:24px;color:var(--accent-text)}
+.pc p{margin:0 0 var(--s4);color:var(--muted)}
+.pc .btn{width:100%;justify-content:center}
+.pc .url{display:block;margin-top:var(--s3);color:var(--faint);font:var(--t-xs)/var(--lh-xs) var(--mono);overflow-wrap:anywhere}
 
-/* демо на первом экране: видео с кнопкой расширения и панель загрузок (копии настоящих) */
-.demo{--T:9s;position:relative;padding:0 0 48px}
-.player{position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#17181f;box-shadow:0 30px 60px -24px rgba(16,16,30,.45),0 0 0 1px rgba(0,0,0,.06)}
+/* демо на первом экране: видео с кнопкой расширения и панель загрузок (копии настоящих из расширения) */
+.demo{--T:9s;position:relative;padding:0 0 var(--s7)}
+.player{position:relative;aspect-ratio:16/9;border-radius:var(--r-xl);overflow:hidden;background:#17181f;
+  box-shadow:0 24px 48px -24px rgba(16,16,30,.45),0 0 0 1px rgba(0,0,0,.06)}
+.art{position:absolute;inset:0}
 .art i{position:absolute;display:block}
 .art .c1{left:14%;top:20%;width:34%;aspect-ratio:1;border-radius:50%;background:#d9d8e2}
 .art .c2{left:40%;top:44%;width:38%;height:34%;background:#464858}
 .art .c3{left:70%;top:22%;width:12%;aspect-ratio:1;background:#7a6ff0}
 .art::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.45),transparent 28%,transparent 70%,rgba(0,0,0,.5))}
-.art{position:absolute;inset:0}
-.vt{position:absolute;left:16px;top:13px;right:45%;color:#fff;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.vplay{position:absolute;left:50%;top:50%;display:grid;place-items:center;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;
-  background:rgba(255,255,255,.18);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);color:#fff;font-size:24px}
-.vbar{position:absolute;left:14px;right:14px;bottom:12px;height:3px;border-radius:2px;background:rgba(255,255,255,.3)}
+.vt{position:absolute;left:var(--s4);top:var(--s3);right:45%;overflow:hidden;color:#fff;font:600 var(--t-s)/var(--lh-s) var(--font);white-space:nowrap;text-overflow:ellipsis}
+.vplay{position:absolute;left:50%;top:50%;display:grid;place-items:center;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;
+  background:rgba(255,255,255,.18);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff;font-size:24px}
+.vbar{position:absolute;left:var(--s4);right:var(--s4);bottom:var(--s3);height:4px;border-radius:2px;background:rgba(255,255,255,.3)}
 .vbar b{display:block;width:36%;height:100%;border-radius:2px;background:#fff}
-.player .dlb{position:absolute;right:14px;top:12px;display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px 0 6px;border:1px solid rgba(255,255,255,.18);
-  border-radius:999px;background:rgba(20,21,31,.84);color:#fff;font:600 14px/1 var(--font);box-shadow:0 4px 14px rgba(0,0,0,.35)}
-.dlb>i{position:relative;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#6d5efc;font-size:14px}
+.player .dlb{position:absolute;right:var(--s3);top:var(--s3);display:inline-flex;align-items:center;gap:var(--s2);height:32px;padding:0 var(--s4) 0 var(--s1);
+  border:1px solid rgba(255,255,255,.2);border-radius:999px;background:rgba(20,21,31,.85);color:#fff;font:600 var(--t-s)/1 var(--font);box-shadow:0 4px 12px rgba(0,0,0,.35)}
+.dlb>i{position:relative;display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#6b5bfc;font-size:16px}
 .dlb>i .ic{grid-area:1/1}
 .dlb .k{opacity:0}
-.xpanel{position:absolute;right:-10px;bottom:0;width:min(330px,80%);border:1px solid #2c2f45;border-radius:14px;background:#14151f;color:#eef0f7;
-  box-shadow:0 16px 40px rgba(0,0,0,.4);overflow:hidden;font:13px/1.35 var(--font)}
-.xh{display:flex;align-items:center;gap:8px;padding:9px 12px;background:#1d1f2e}
-.xl{display:grid;place-items:center;width:20px;height:20px;border-radius:6px;background:linear-gradient(135deg,#9d8cff,#6d5efc);font-size:12px}
-.xg{margin-left:auto;color:#9499b3;font-size:12px}
-.xr{padding:9px 12px;border-top:1px solid #23253a}
-.xn{display:flex;align-items:center;gap:6px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.xpanel{position:absolute;right:calc(-1 * var(--s2));bottom:0;width:min(336px,80%);border:1px solid #2c2f45;border-radius:var(--r-l);background:#14151f;color:#e6e8f0;
+  box-shadow:0 16px 40px rgba(0,0,0,.4);overflow:hidden;font:var(--t-s)/var(--lh-s) var(--font)}
+.xh{display:flex;align-items:center;gap:var(--s2);padding:var(--s2) var(--s3);background:#1d1f2e}
+.xl{display:grid;place-items:center;width:24px;height:24px;border-radius:var(--r-s);background:#6b5bfc;font-size:16px}
+.xg{margin-left:auto}
+.xr{padding:var(--s3);border-top:1px solid #2c2f45}
+.xn{display:flex;align-items:center;gap:var(--s2);overflow:hidden;font-weight:600;white-space:nowrap;text-overflow:ellipsis}
 .xn .ic{color:#9d8cff}
-.xm{display:grid;margin-top:3px;color:#9499b3;font-size:12px}
+.xm{display:grid;margin-top:var(--s1);color:#9499b3}
 .xm>*{grid-area:1/1}
 .pct::before{counter-reset:p var(--p);content:counter(p) "%"}
-.xok{display:flex;align-items:center;gap:5px;color:#3ecf8e;opacity:0}
+.xok{display:flex;align-items:center;gap:var(--s1);color:#3ecf8e;opacity:0}
 .xok.on{opacity:1}
-.xb{height:5px;margin-top:6px;border-radius:3px;background:#2c2f45;overflow:hidden}
-.xb b{display:block;width:64%;height:100%;border-radius:3px;background:linear-gradient(90deg,#6d5efc,#9d8cff)}
+.xb{height:4px;margin-top:var(--s2);border-radius:2px;background:#2c2f45;overflow:hidden}
+.xb b{display:block;height:100%;background:#6b5bfc;transform-origin:left;transform:scaleX(.64)}
 
 /* ---- курсор и подсветка того, что нажать ---- */
-.tgt{position:relative;outline:2.5px solid transparent;outline-offset:3px}
+.tgt{position:relative;outline:2px solid transparent;outline-offset:2px}
 .tgt.hot{outline-color:var(--accent)}
-.cur{position:absolute;left:58%;top:56%;z-index:3;width:21px;height:21px;pointer-events:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
+.cur{position:absolute;left:58%;top:56%;z-index:3;width:20px;height:20px;pointer-events:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.35))}
 .cur svg{display:block;width:100%;height:100%;fill:#fff;stroke:#111;stroke-width:14px;paint-order:stroke;overflow:visible}
 .cur::after{content:"";position:absolute;left:-12px;top:-12px;width:28px;height:28px;border:2px solid var(--accent);border-radius:50%;opacity:0}
 .cur.first,.tgt:not(.hot)>.cur{opacity:0}
@@ -186,179 +199,178 @@ h1{margin:0 0 20px;font:700 clamp(34px,4.6vw,54px)/1.06 var(--display);letter-sp
 @keyframes tgt{0%,8%{outline-color:transparent}14%,30%{outline-color:var(--accent)}25%{transform:scale(.97)}29%{transform:none}44%,100%{outline-color:transparent}}
 
 /* ---- разделы ---- */
-section{scroll-margin-top:72px}
-.sec{padding:96px 0 24px}
-.sec-h{margin:0 0 12px;font:700 clamp(28px,3.4vw,42px)/1.12 var(--display);letter-spacing:-.022em;text-wrap:balance}
-.sec-p{margin:0;max-width:40em;color:var(--muted);font-size:18px}
+section{scroll-margin-top:var(--head)}
+.sec{padding:var(--s8) 0 var(--s5)}
+.sec-h{margin:0 0 var(--s3);font:700 1.75rem/2.25rem var(--display);letter-spacing:-.02em;text-wrap:balance}
+.sec-p{max-width:36em;margin:0;color:var(--muted);font-size:var(--t-l);line-height:var(--lh-l)}
 
 /* шаги */
-.steps{margin:56px 0 0;padding:0;list-style:none}
-.step{position:relative;display:grid;grid-template-columns:40px minmax(0,1fr);gap:0 24px;padding:0 0 88px;scroll-margin-top:84px}
-.step::before{content:"";position:absolute;left:19px;top:48px;bottom:10px;width:2px;border-radius:1px;background:var(--line)}
+.steps{margin:var(--s7) 0 0;padding:0;list-style:none}
+.step{position:relative;display:grid;grid-template-columns:32px minmax(0,1fr);gap:0 var(--s4);padding:0 0 var(--s8);scroll-margin-top:var(--head)}
+.step::before{content:"";position:absolute;left:15px;top:40px;bottom:var(--s3);width:2px;border-radius:1px;background:var(--line)}
 .step:last-child{padding-bottom:0}
 .step:last-child::before{display:none}
-.num{display:grid;place-items:center;width:40px;height:40px;border:1.5px solid var(--line);border-radius:50%;background:var(--surface);
-  color:var(--muted);font:650 16px/1 var(--font);transition:background-color .4s,border-color .4s,color .4s}
+.num{display:grid;place-items:center;width:32px;height:32px;border:2px solid var(--ctl);border-radius:50%;background:var(--surface);
+  color:var(--muted);font:600 var(--t-s)/1 var(--font)}
 .step.on .num{border-color:var(--accent);background:var(--accent);color:#fff}
-.step-in{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:28px 56px;align-items:start}
-.step h3{margin:4px 0 12px;font:650 24px/1.25 var(--display);letter-spacing:-.012em}
-.step p{margin:0 0 14px}
-.small{color:var(--muted);font-size:15.5px}
-.step .btn{margin-top:6px}
-.pc-step{align-items:flex-start;gap:10px;margin:6px 0 0;color:var(--muted);font-size:15.5px}
-.pc-step .ic{margin-top:4px}
-.addrs{display:grid;gap:8px;margin-top:6px}
-.addr-row{display:grid;grid-template-columns:56px minmax(0,1fr) auto;align-items:center;gap:10px;font-size:15px}
-.addr-row .b{color:var(--muted)}
-.cp{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border:1px solid var(--line);border-radius:9px;background:var(--surface);color:var(--ink);
-  font:600 13.5px/1 var(--font);cursor:pointer;white-space:nowrap;transition:background-color .15s,color .15s}
+.step-in{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s5)}
+.step h3{margin:var(--s1) 0 var(--s3);font:600 var(--t-l)/var(--lh-l) var(--display);letter-spacing:-.01em}
+.step p{margin:0 0 var(--s3)}
+.small{color:var(--muted);font-size:var(--t-s);line-height:var(--lh-s)}
+.step .btn{margin-top:var(--s2)}
+.pc-step{align-items:flex-start;gap:var(--s3);margin:var(--s2) 0 0;color:var(--muted);font-size:var(--t-s);line-height:var(--lh-s)}
+.pc-step .ic{margin-top:2px}
+.addrs{display:grid;gap:var(--s2);margin-top:var(--s2)}
+.addr-row{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:var(--s3);font-size:var(--t-s)}
+.addr-row .b{display:none;color:var(--muted)}
+.cp{display:inline-flex;align-items:center;gap:var(--s2);min-height:32px;padding:0 var(--s3);border:1px solid var(--ctl);border-radius:var(--r);
+  background:var(--surface);color:var(--ink);font:600 var(--t-s)/1 var(--font);white-space:nowrap;cursor:pointer}
 .cp:hover{background:var(--sunk)}
+.cp:active{transform:scale(.98)}
 .cp .i-check,.cp.done .i-copy{display:none}
 .cp.done .i-check{display:inline}
-.cp.done{color:#15803d}
-[data-theme=dark] .cp.done{color:#4ade80}
-.copy1{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:6px}
+.cp.done{color:var(--ok)}
+.copy1{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s3);margin-top:var(--s2)}
 
-/* ---- окна Windows 11 ---- */
-.mock{--T:8s;font:12.5px/1.4 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;user-select:none;-webkit-user-select:none;cursor:default}
-.w{position:relative;overflow:hidden;border-radius:8px;background:var(--w-bg);color:var(--w-ink);box-shadow:var(--w-shadow)}
+/* ---- окна-примеры (картинки, нарисованные разметкой: aria-hidden, надписи из настоящих Windows и Chrome) ---- */
+.mock{--T:8s;font:var(--t-xs)/1.4 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;user-select:none;-webkit-user-select:none;cursor:default}
+.w{position:relative;overflow:hidden;border-radius:var(--r);background:var(--w-bg);color:var(--w-ink);box-shadow:var(--w-shadow)}
 .cap{display:flex;margin-left:auto;align-self:stretch}
-.cap span{display:grid;place-items:center;width:44px;font-size:13px}
+.cap span{display:grid;place-items:center;width:44px;font-size:12px}
 /* Chrome */
 .cw{background:var(--c-strip);color:var(--c-ink)}
-.ctabs{display:flex;align-items:flex-end;height:38px;padding-left:8px}
-.ctab{display:flex;align-items:center;gap:8px;min-width:0;max-width:210px;height:31px;padding:0 12px;border-radius:9px 9px 0 0;background:var(--c-tab);font-size:12px}
-.ctab img,.ctab .ic{width:15px;height:15px;font-size:15px;border-radius:3px;color:var(--c-sub)}
+.ctabs{display:flex;align-items:flex-end;height:40px;padding-left:var(--s2)}
+.ctab{display:flex;align-items:center;gap:var(--s2);min-width:0;max-width:208px;height:32px;padding:0 var(--s3);border-radius:var(--r) var(--r) 0 0;background:var(--c-tab)}
+.ctab img,.ctab .ic{width:16px;height:16px;font-size:16px;border-radius:var(--r-s);color:var(--c-sub)}
 .ctab span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.ctabs .cap{height:32px;align-self:flex-start}
-.ctool{display:flex;align-items:center;gap:4px;height:40px;padding:0 8px;background:var(--c-tab)}
+.ctabs .cap{display:none;height:32px;align-self:flex-start}
+.ctool{display:flex;align-items:center;gap:var(--s1);height:40px;padding:0 var(--s2);background:var(--c-tab)}
 .ctool>.ic{width:28px;font-size:16px;color:var(--c-sub)}
-.omni{flex:1;min-width:0;height:29px;display:flex;align-items:center;gap:8px;padding:0 12px;border-radius:15px;background:var(--c-omni);font-size:12.5px;white-space:nowrap;overflow:hidden}
+.omni{display:flex;flex:1;align-items:center;gap:var(--s2);min-width:0;height:28px;padding:0 var(--s3);border-radius:14px;background:var(--c-omni);white-space:nowrap;overflow:hidden}
 .omni span{overflow:hidden;text-overflow:ellipsis}
 .dlic{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:color-mix(in srgb,var(--c-blue) 18%,transparent);color:var(--c-blue);font-size:16px}
-.cpage{position:relative;background:var(--c-page);min-height:210px}
-.lines{padding:26px 22px}
-.lines i{display:block;height:10px;margin:0 0 12px;border-radius:5px;background:color-mix(in srgb,var(--c-ink) 8%,transparent)}
-.bubble{position:absolute;right:10px;top:8px;width:min(340px,calc(100% - 20px));padding:12px 0 14px;border-radius:12px;background:var(--c-card);
-  box-shadow:0 6px 22px rgba(0,0,0,.18),0 0 0 1px rgba(0,0,0,.05)}
-.bubble h5{margin:0 0 10px;padding:0 16px;font:600 13px/1.3 inherit}
+.cpage{position:relative;min-height:208px;background:var(--c-page)}
+.lines{padding:var(--s5)}
+.lines i{display:block;height:8px;margin:0 0 var(--s3);border-radius:var(--r-s);background:color-mix(in srgb,var(--c-ink) 8%,transparent)}
+.bubble{position:absolute;right:var(--s2);top:var(--s2);width:min(340px,calc(100% - 16px));padding:var(--s3) 0;border-radius:var(--r-l);background:var(--c-card);
+  box-shadow:0 8px 24px rgba(0,0,0,.18),0 0 0 1px rgba(0,0,0,.05)}
+.bt{margin:0 0 var(--s2);padding:0 var(--s4);font-weight:600;font-size:var(--t-s)}
 .brow{display:grid}
-.brow>div{grid-area:1/1;display:grid;grid-template-columns:32px minmax(0,1fr);gap:4px 12px;padding:2px 16px}
-.bico{grid-row:span 2;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;font-size:17px}
+.brow>div{grid-area:1/1;display:grid;grid-template-columns:32px minmax(0,1fr);gap:var(--s1) var(--s3);padding:0 var(--s4)}
+.bico{grid-row:span 2;display:grid;place-items:center;width:32px;height:32px;border-radius:50%;font-size:16px}
 .warnrow .bico{background:color-mix(in srgb,var(--c-warn) 16%,transparent);color:var(--c-warn)}
 .okrow .bico{background:color-mix(in srgb,var(--c-blue) 14%,transparent);color:var(--c-blue)}
-.bname{font-weight:600;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.bsub{font-size:12px;color:var(--c-sub)}
+.bname{overflow:hidden;font-weight:600;white-space:nowrap;text-overflow:ellipsis}
+.bsub{color:var(--c-sub)}
 .warnrow .bsub{color:var(--c-warn)}
-.bbtns{grid-column:2;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-top:8px}
-.pill{display:inline-grid;place-items:center;min-height:30px;padding:0 14px;border:1px solid var(--c-line);border-radius:15px;color:var(--c-blue);font-weight:600;font-size:12.5px;white-space:nowrap}
+.bbtns{grid-column:2;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:var(--s2);margin-top:var(--s2)}
+.pill{display:inline-grid;place-items:center;min-height:32px;padding:0 var(--s3);border:1px solid var(--c-line);border-radius:16px;color:var(--c-blue);font-weight:600;white-space:nowrap}
 .pill.fill{border-color:var(--c-blue);background:var(--c-blue);color:var(--c-blue-ink)}
 .okrow{opacity:0}
 /* SmartScreen */
-.ssw{max-width:440px;margin-left:auto;border-radius:8px;overflow:hidden;background:#0a5bb0;color:#fff;box-shadow:var(--w-shadow)}
+.ssw{max-width:440px;overflow:hidden;border-radius:var(--r);background:#0a5bb0;color:#fff;box-shadow:var(--w-shadow)}
 .ss-t{display:flex;justify-content:flex-end;height:32px}
-.ss-b{display:flex;flex-direction:column;min-height:262px;padding:0 24px 20px}
-.ss-b h4{margin:0 0 14px;font:300 25px/1.2 "Segoe UI Variable Display","Segoe UI",system-ui,sans-serif}
-.ss-b p{margin:0 0 12px;font-size:13px;line-height:1.45}
+.ss-b{display:flex;flex-direction:column;min-height:264px;padding:0 var(--s4) var(--s4)}
+.ss-h{margin:0 0 var(--s3);font:400 var(--t-l)/1.2 "Segoe UI Variable Display","Segoe UI",system-ui,sans-serif}
+.ss-b p{margin:0 0 var(--s3)}
 .ss-sw{display:grid;flex:1}
 .ss-sw>div{grid-area:1/1;display:flex;flex-direction:column}
 .ss-a{opacity:0}
 .ss-link{display:inline-block;align-self:flex-start;text-decoration:underline;text-underline-offset:2px}
-.ss-k{margin:0 0 3px;font-size:13px}
+.ss-k{margin:0 0 var(--s1)}
 .ss-k span{display:inline-block;min-width:88px}
-.ss-btns{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-top:auto;padding-top:18px}
-.ss-btn{padding:5px 14px;border:2px solid rgba(255,255,255,.9);border-radius:4px;font-size:13px;white-space:nowrap}
+.ss-btns{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:var(--s2);margin-top:auto;padding-top:var(--s4)}
+.ss-btn{padding:var(--s1) var(--s3);border:2px solid rgba(255,255,255,.9);border-radius:var(--r-s);white-space:nowrap}
 /* Терминал */
-.term{background:#0c0c0c;color:#cccccc}
-.ttabs{display:flex;align-items:flex-end;height:40px;padding-left:8px;background:#1f1f1f;color:#fff}
-.ttab{display:flex;align-items:center;gap:8px;min-width:0;max-width:280px;height:32px;padding:0 10px;border-radius:8px 8px 0 0;background:#0c0c0c;font-size:12px}
+.term{background:#0c0c0c;color:#ccc}
+.ttabs{display:flex;align-items:flex-end;height:40px;padding-left:var(--s2);background:#1f1f1f;color:#fff}
+.ttab{display:flex;align-items:center;gap:var(--s2);min-width:0;max-width:280px;height:32px;padding:0 var(--s3);border-radius:var(--r) var(--r) 0 0;background:#0c0c0c}
 .ttab span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.ttab .x{margin-left:6px;font-size:11px;opacity:.75}
-.tplus{display:flex;gap:2px;align-self:center;margin-left:4px;font-size:13px;color:#ccc}
-.tplus .ic{width:26px}
+.ttab .x{margin-left:var(--s1);font-size:12px;opacity:.75}
+.tplus{display:flex;gap:var(--s1);align-self:center;margin-left:var(--s1);color:#ccc}
+.tplus .ic{width:24px}
 .ttabs .cap{align-self:flex-start;height:32px}
-.tbody{min-height:236px;padding:12px 14px 16px;font:12.5px/1.65 var(--mono)}
-.tbody div{min-height:1.65em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tbody{min-height:236px;padding:var(--s3) var(--s4) var(--s4);font:var(--t-xs)/1.75 var(--mono)}
+.tbody div{min-height:1.75em;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .tbody .g{color:#16c60c}
-.blk{display:inline-block;width:8px;height:15px;background:#ccc;vertical-align:-3px;animation:blink 1.1s steps(1) infinite}
+.blk{display:inline-block;width:8px;height:16px;background:#ccc;vertical-align:-4px;animation:blink 1.2s steps(1) infinite}
 @keyframes blink{50%{opacity:0}}
 /* Страница расширений */
-.ehead{display:flex;align-items:center;gap:14px;padding:12px 14px;border-bottom:1px solid color-mix(in srgb,var(--c-line) 50%,transparent)}
-.ehead>.ic{font-size:18px;color:var(--c-sub)}
-.ehead h5{margin:0;font:400 17px/1.2 inherit}
-.esearch{flex:1;max-width:240px;height:30px;display:flex;align-items:center;gap:8px;padding:0 12px;border-radius:15px;background:var(--c-omni);color:var(--c-sub);white-space:nowrap;overflow:hidden}
-.devt{display:flex;align-items:center;gap:10px;margin-left:auto;padding:4px 6px;border-radius:8px;white-space:nowrap}
-.tg{position:relative;flex:none;width:34px;height:18px;border:2px solid var(--c-blue);border-radius:9px;background:var(--c-blue)}
-.tg::after{content:"";position:absolute;left:2px;top:2px;width:10px;height:10px;border-radius:50%;background:var(--c-knob);transform:translateX(16px)}
-.devwrap{display:grid;grid-template-rows:1fr}
-.devwrap>div{overflow:hidden}
-.devrow{display:flex;flex-wrap:wrap;gap:8px;padding:12px 14px}
-.sk{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:6px 14px 18px}
-.sk i{display:block;height:78px;border-radius:12px;background:var(--c-card);box-shadow:0 0 0 1px color-mix(in srgb,var(--c-line) 45%,transparent)}
+.ehead{display:flex;align-items:center;gap:var(--s3);padding:var(--s3);border-bottom:1px solid color-mix(in srgb,var(--c-line) 50%,transparent)}
+.ehead>.ic{display:none;font-size:16px;color:var(--c-sub)}
+.eh{margin:0;font:400 var(--t-s)/1.2 inherit}
+.esearch{display:none;flex:1;align-items:center;gap:var(--s2);max-width:240px;height:28px;padding:0 var(--s3);border-radius:14px;background:var(--c-omni);color:var(--c-sub);white-space:nowrap;overflow:hidden}
+.devt{display:flex;align-items:center;gap:var(--s2);margin-left:auto;padding:var(--s1) var(--s2);border-radius:var(--r);white-space:nowrap}
+.tg{position:relative;flex:none;width:36px;height:20px;border:2px solid var(--c-blue);border-radius:10px;background:var(--c-blue)}
+.tg::after{content:"";position:absolute;left:2px;top:2px;width:12px;height:12px;border-radius:50%;background:var(--c-knob);transform:translateX(16px)}
+.devrow{display:flex;flex-wrap:wrap;gap:var(--s2);padding:var(--s3)}
+.sk{display:grid;grid-template-columns:1fr 1fr;gap:var(--s3);padding:var(--s2) var(--s3) var(--s4)}
+.sk i{display:block;height:80px;border-radius:var(--r-l);background:var(--c-card);box-shadow:0 0 0 1px color-mix(in srgb,var(--c-line) 45%,transparent)}
 /* Окно выбора папки */
-.fd{max-width:600px;margin-left:auto}
-.fd-t{display:flex;align-items:center;height:32px;padding-left:12px;font-size:12px}
-.fd-nav{display:flex;align-items:center;gap:2px;padding:4px 10px 8px}
-.fd-nav>.ic{width:28px;font-size:14px;color:var(--w-sub)}
+.fd{max-width:600px}
+.fd-t{display:flex;align-items:center;height:32px;padding-left:var(--s3)}
+.fd-nav{display:flex;align-items:center;gap:var(--s1);padding:var(--s1) var(--s2) var(--s2)}
+.fd-nav>.ic{width:28px;font-size:16px;color:var(--w-sub)}
 .fd-nav>.ic.off{opacity:.45}
-.addr{position:relative;flex:1;min-width:0;height:30px;margin-left:6px;border:1px solid var(--w-ctl-line);border-radius:4px;background:var(--w-ctl)}
-.addr>span{position:absolute;inset:0;display:flex;align-items:center;gap:6px;padding:0 9px;white-space:nowrap;overflow:hidden;border-radius:3px}
+.addr{position:relative;flex:1;min-width:0;height:32px;margin-left:var(--s2);border:1px solid var(--w-ctl-line);border-radius:var(--r-s);background:var(--w-ctl)}
+.addr>span{position:absolute;inset:0;display:flex;align-items:center;gap:var(--s1);padding:0 var(--s2);overflow:hidden;border-radius:3px;white-space:nowrap}
 .addr .e{background:var(--w-surface);box-shadow:inset 0 -2px 0 var(--w-accent)}
 .addr .ic{color:var(--w-sub);font-size:12px}
-.selx{padding:1px 2px;background:#0078d4;color:#fff}
-.caret{display:inline-block;width:1px;height:15px;margin-left:1px;background:var(--w-ink);animation:blink 1s steps(1) infinite}
+.selx{padding:0 2px;background:#0078d4;color:#fff}
+.caret{display:inline-block;width:1px;height:16px;margin-left:1px;background:var(--w-ink);animation:blink 1.2s steps(1) infinite}
 .a0,.a1,.a2{opacity:0}
-.srch{flex:0 1 150px;min-width:0;height:30px;margin-left:8px;display:flex;align-items:center;gap:6px;padding:0 9px;border:1px solid var(--w-ctl-line);border-radius:4px;background:var(--w-ctl);color:var(--w-sub);white-space:nowrap;overflow:hidden}
-.fd-cmd{display:flex;align-items:center;gap:18px;padding:7px 14px;border-top:1px solid var(--w-line);border-bottom:1px solid var(--w-line);background:var(--w-surface);font-size:12px}
-.fd-cmd .ic{font-size:11px;margin-left:4px}
-.fd-main{display:grid;grid-template-columns:150px minmax(0,1fr);height:150px;background:var(--w-surface)}
-.fd-side{padding:6px;border-right:1px solid var(--w-line)}
-.fd-side div{position:relative;display:flex;align-items:center;gap:9px;padding:5px 8px;border-radius:4px;white-space:nowrap;overflow:hidden}
-.fd-side .ic{font-size:15px}
-.side-sel::before{content:"";position:absolute;left:0;top:7px;bottom:7px;width:3px;border-radius:2px;background:var(--w-accent);opacity:0}
-.fd-list{padding:6px 10px}
-.fd-list div{display:flex;align-items:center;gap:9px;padding:5px 8px}
+.srch{display:none;flex:0 1 152px;align-items:center;gap:var(--s1);min-width:0;height:32px;margin-left:var(--s2);padding:0 var(--s2);border:1px solid var(--w-ctl-line);border-radius:var(--r-s);
+  background:var(--w-ctl);color:var(--w-sub);white-space:nowrap;overflow:hidden}
+.fd-cmd{display:flex;align-items:center;gap:var(--s4);padding:var(--s2) var(--s3);border-top:1px solid var(--w-line);border-bottom:1px solid var(--w-line);background:var(--w-surface)}
+.fd-cmd .ic{margin-left:var(--s1);font-size:12px}
+.fd-main{display:grid;grid-template-columns:minmax(0,1fr);height:152px;background:var(--w-surface)}
+.fd-side{display:none;padding:var(--s1);border-right:1px solid var(--w-line)}
+.fd-side div{position:relative;display:flex;align-items:center;gap:var(--s2);padding:var(--s1) var(--s2);overflow:hidden;border-radius:var(--r-s);white-space:nowrap}
+.fd-side .ic{font-size:16px}
+.side-sel::before{content:"";position:absolute;left:0;top:8px;bottom:8px;width:3px;border-radius:2px;background:var(--w-accent);opacity:0}
+.fd-list{padding:var(--s1) var(--s2)}
+.fd-list div{display:flex;align-items:center;gap:var(--s2);padding:var(--s1) var(--s2)}
 .fd-list .ic{font-size:16px;color:#e8a92b}
-.fd-foot{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:12px;padding:12px 14px;border-top:1px solid var(--w-line)}
-.fin{position:relative;height:30px;border:1px solid var(--w-ctl-line);border-bottom-color:color-mix(in srgb,var(--w-ink) 45%,transparent);border-radius:4px;background:var(--w-ctl)}
-.fin span{position:absolute;inset:0;display:flex;align-items:center;padding:0 9px}
-.fd-btns{grid-column:1/-1;display:flex;justify-content:flex-end;gap:8px}
-.wb{display:grid;place-items:center;min-width:100px;height:32px;padding:0 14px;border:1px solid var(--w-ctl-line);border-radius:4px;background:var(--w-ctl);white-space:nowrap}
+.fd-foot{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:var(--s3);padding:var(--s3);border-top:1px solid var(--w-line)}
+.fin{position:relative;height:32px;border:1px solid var(--w-ctl-line);border-bottom-color:color-mix(in srgb,var(--w-ink) 45%,transparent);border-radius:var(--r-s);background:var(--w-ctl)}
+.fin span{position:absolute;inset:0;display:flex;align-items:center;padding:0 var(--s2)}
+.fd-btns{grid-column:1/-1;display:flex;justify-content:flex-end;gap:var(--s2)}
+.wb{display:grid;place-items:center;min-width:96px;height:32px;padding:0 var(--s3);border:1px solid var(--w-ctl-line);border-radius:var(--r-s);background:var(--w-ctl);white-space:nowrap}
 .wb.p{border-color:var(--w-accent);background:var(--w-accent);color:var(--w-accent-ink)}
-.keys{display:flex;align-items:center;justify-content:flex-end;gap:6px;margin:0 0 14px;color:var(--muted);font-size:15px}
-.keys kbd{transition:none}
+.keys{display:flex;align-items:center;gap:var(--s2);margin:0 0 var(--s3);color:var(--muted);font-size:var(--t-s)}
 /* Карточка расширения и меню с булавкой */
-.cards6{display:grid;gap:16px;max-width:520px;margin-left:auto}
-.xcard{padding:16px 18px;border-radius:12px;background:var(--c-card);color:var(--c-ink);box-shadow:var(--w-shadow)}
-.xcard .top6{display:flex;gap:14px}
+.cards6{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s4);max-width:520px}
+.xcard{padding:var(--s4);border-radius:var(--r-l);background:var(--c-card);color:var(--c-ink);box-shadow:var(--w-shadow)}
+.xcard .top6{display:flex;gap:var(--s3)}
 .xcard img{width:40px;height:40px}
-.xcard .n{font-size:14px;font-weight:600}
-.xcard .v{margin-left:8px;color:var(--c-sub);font-weight:400;font-size:12.5px}
-.xcard .d{margin:2px 0 0;color:var(--c-sub)}
-.xcard .bot{display:flex;align-items:center;gap:8px;margin-top:16px}
-.xcard .bot .ic{margin-left:auto;font-size:18px;color:var(--c-sub)}
-.xcard .bot .tg{margin-left:12px}
-.pinmenu{display:grid;grid-template-columns:1fr;max-width:300px;margin-left:auto;padding:12px 0;border-radius:12px;background:var(--c-card);color:var(--c-ink);box-shadow:var(--w-shadow)}
-.pinmenu h5{margin:0 0 6px;padding:0 16px;font:600 13px/1.3 inherit}
-.pinmenu div{display:flex;align-items:center;gap:10px;padding:6px 16px}
-.pinmenu img{width:18px;height:18px}
-.pinmenu .pin{margin-left:auto;display:grid;place-items:center;width:28px;height:28px;border-radius:50%;color:var(--c-sub);font-size:16px}
+.xcard .n{font-size:var(--t-s);font-weight:600}
+.xcard .v{margin-left:var(--s2);color:var(--c-sub);font-weight:400;font-size:var(--t-xs)}
+.xcard .d{margin:var(--s1) 0 0;color:var(--c-sub)}
+.xcard .bot{display:flex;align-items:center;gap:var(--s2);margin-top:var(--s4)}
+.xcard .bot .ic{margin-left:auto;font-size:16px;color:var(--c-sub)}
+.xcard .bot .tg{margin-left:var(--s3)}
+.pinmenu{display:grid;max-width:300px;padding:var(--s3) 0;border-radius:var(--r-l);background:var(--c-card);color:var(--c-ink);box-shadow:var(--w-shadow)}
+.pmh{margin:0 0 var(--s1);padding:0 var(--s4);font-weight:600;font-size:var(--t-s)}
+.pinmenu div{display:flex;align-items:center;gap:var(--s3);padding:var(--s1) var(--s4)}
+.pinmenu img{width:16px;height:16px}
+.pinmenu .pin{display:grid;place-items:center;width:28px;height:28px;margin-left:auto;border-radius:50%;color:var(--c-sub);font-size:16px}
 
-/* ---- анимации окон (идут, только пока окно видно: класс .play) ---- */
+/* ---- анимации окон-примеров (идут, только пока окно видно: класс .play; у каждого есть пауза) ---- */
 .play.demo .dlb{animation:tgt var(--T) 0s infinite both,h-btn var(--T) infinite both}
 .play.demo .dlb>i{animation:h-ok var(--T) infinite both}
 .play.demo .dlb .d{animation:h-d var(--T) infinite both}
 .play.demo .dlb .k{animation:h-k var(--T) infinite both}
 .play.demo .xpanel{animation:h-panel var(--T) infinite both}
 .play.demo .r1 .xb b{animation:h-fill var(--T) cubic-bezier(.4,0,.3,1) infinite both}
+.play.demo .r1 .xb{animation:h-pct var(--T) infinite both}
 .play.demo .r1 .pct{animation:h-num var(--T) cubic-bezier(.4,0,.3,1) infinite both,h-pct var(--T) infinite both}
 .play.demo .r1 .xok{animation:h-k2 var(--T) infinite both}
 @keyframes h-btn{0%,5%{opacity:0}10%,93%{opacity:1}98%,100%{opacity:0}}
-@keyframes h-ok{0%,26%{background:#6d5efc}28%,93%{background:#3ecf8e}98%,100%{background:#6d5efc}}
+@keyframes h-ok{0%,26%{background:#6b5bfc}28%,93%{background:#118558}98%,100%{background:#6b5bfc}}
 @keyframes h-d{0%,26%{opacity:1}28%,96%{opacity:0}100%{opacity:1}}
 @keyframes h-k{0%,26%{opacity:0}28%,96%{opacity:1}100%{opacity:0}}
-@keyframes h-panel{0%,29%{opacity:0;transform:translateY(14px)}34%,93%{opacity:1;transform:none}98%,100%{opacity:0;transform:translateY(6px)}}
-@keyframes h-fill{0%,34%{width:0}80%,100%{width:100%}}
+@keyframes h-panel{0%,29%{opacity:0;transform:translateY(16px)}34%,93%{opacity:1;transform:none}98%,100%{opacity:0;transform:translateY(8px)}}
+@keyframes h-fill{0%,34%{transform:scaleX(0)}80%,100%{transform:scaleX(1)}}
 @keyframes h-num{0%,34%{--p:0}80%,100%{--p:100}}
 @keyframes h-pct{0%,81%{opacity:1}83%,100%{opacity:0}}
 @keyframes h-k2{0%,81%{opacity:0}83%,100%{opacity:1}}
@@ -383,12 +395,13 @@ section{scroll-margin-top:72px}
 @keyframes l6{0%,56%{opacity:0}57%,100%{opacity:1}}
 @keyframes l7{0%,62%{opacity:0}63%,100%{opacity:1}}
 
+/* Режим разработчика: ряд кнопок появляется прозрачностью и сдвигом, место под него занято заранее */
 .play.m4 .tg{animation:m4tg var(--T) infinite both}
 .play.m4 .tg::after{animation:m4kn var(--T) infinite both}
-.play.m4 .devwrap{animation:m4row var(--T) cubic-bezier(.3,0,.2,1) infinite both}
+.play.m4 .devrow{animation:m4row var(--T) cubic-bezier(.3,0,.2,1) infinite both}
 @keyframes m4tg{0%,29%{background:transparent;border-color:var(--c-off)}31%,100%{background:var(--c-blue);border-color:var(--c-blue)}}
 @keyframes m4kn{0%,29%{transform:none;background:var(--c-off)}31%,100%{transform:translateX(16px);background:var(--c-knob)}}
-@keyframes m4row{0%,30%{grid-template-rows:0fr;opacity:0}37%,100%{grid-template-rows:1fr;opacity:1}}
+@keyframes m4row{0%,30%{opacity:0;transform:translateY(-8px)}37%,100%{opacity:1;transform:none}}
 
 .play.m5 .a0{animation:m5a var(--T) infinite both}
 .play.m5 .a1{animation:m5b var(--T) infinite both}
@@ -405,113 +418,133 @@ section{scroll-margin-top:72px}
 @keyframes m5d{0%,47%{opacity:0}49%,100%{opacity:1}}
 @keyframes m5sel{0%,47%{background:var(--w-sel)}49%,100%{background:transparent}}
 @keyframes m5pill{0%,47%{opacity:1}49%,100%{opacity:0}}
-@keyframes m5k1{0%,31%,39%,100%{background:var(--surface);color:var(--ink);border-color:var(--line);transform:none}32%,38%{background:var(--accent);color:#fff;border-color:var(--accent);transform:translateY(1px)}}
-@keyframes m5k2{0%,44%,51%,100%{background:var(--surface);color:var(--ink);border-color:var(--line);transform:none}45%,50%{background:var(--accent);color:#fff;border-color:var(--accent);transform:translateY(1px)}}
-
+@keyframes m5k1{0%,31%,39%,100%{background:var(--surface);color:var(--ink);border-color:var(--ctl);transform:none}32%,38%{background:var(--accent);color:#fff;border-color:var(--accent);transform:translateY(1px)}}
+@keyframes m5k2{0%,44%,51%,100%{background:var(--surface);color:var(--ink);border-color:var(--ctl);transform:none}45%,50%{background:var(--accent);color:#fff;border-color:var(--accent);transform:translateY(1px)}}
 
 /* пауза у примеров */
 .anim{position:relative}
-.mock.anim{padding-bottom:44px}
-.pp{position:absolute;left:0;bottom:0;z-index:4;display:grid;place-items:center;width:32px;height:32px;padding:0;border:1px solid var(--line);border-radius:50%;
-  background:var(--surface);color:var(--muted);font-size:14px;cursor:pointer;transition:background-color .15s,color .15s}
-.pp:hover{background:var(--sunk);color:var(--ink)}
+.mock.anim{padding-bottom:var(--s7)}
+.pp{position:absolute;left:0;bottom:0;z-index:4;display:grid;place-items:center;width:40px;height:40px;padding:0;border:1px solid var(--ctl);border-radius:50%;
+  background:var(--surface);color:var(--ink);font-size:16px;cursor:pointer}
+.pp:hover{background:var(--sunk)}
+.pp:active{transform:scale(.98)}
 .pp .i-play,.paused .pp .i-pause{display:none}
 .paused .pp .i-play{display:inline}
 .paused *,.paused *::before,.paused *::after{animation-play-state:paused!important}
 
-/* как пользоваться, помощь */
-.two{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:40px 72px;align-items:start}
-.two-head{position:sticky;top:100px}
-.feat{display:grid;grid-template-columns:44px minmax(0,1fr);gap:2px 18px;padding:24px 0;border-top:1px solid var(--line)}
+/* ---- как пользоваться, помощь ---- */
+.two{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s6)}
+.feat{display:grid;grid-template-columns:40px minmax(0,1fr);gap:var(--s1) var(--s4);padding:var(--s5) 0;border-top:1px solid var(--line)}
 .feat:last-child{border-bottom:1px solid var(--line)}
-.fi{grid-row:span 2;display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:var(--accent-soft);color:var(--accent-text);font-size:22px}
-.feat h3{margin:0;font:650 18px/1.35 var(--display)}
-.feat p{margin:0;color:var(--muted)}
-.fix{display:flex;align-items:flex-start;gap:14px;margin:28px 0 0;padding:18px 20px;border-radius:var(--r);background:var(--accent-soft)}
-.fix .ic{margin-top:3px;font-size:22px;color:var(--accent-text)}
-.req{margin:20px 0 0;color:var(--muted);font-size:15.5px}
+.fi{grid-row:span 2;display:grid;place-items:center;width:40px;height:40px;border-radius:var(--r);background:var(--accent-soft);color:var(--accent-text);font-size:20px}
+.feat h3{margin:0;font:600 var(--t-l)/var(--lh-l) var(--display)}
+.feat p{max-width:36em;margin:0;color:var(--muted)}
+.fix{display:flex;align-items:flex-start;gap:var(--s3);margin:var(--s5) 0 0;padding:var(--s4) var(--s5);border-radius:var(--r-l);background:var(--accent-soft)}
+.fix .ic{font-size:24px;color:var(--accent-text)}
+.req{margin:var(--s5) 0 0;color:var(--muted);font-size:var(--t-s);line-height:var(--lh-s)}
 .faq{border-top:1px solid var(--line)}
 details{border-bottom:1px solid var(--line)}
-summary{display:flex;align-items:center;gap:16px;padding:19px 2px;font-weight:600;list-style:none;cursor:pointer}
+summary{display:flex;align-items:center;gap:var(--s4);min-height:56px;padding:var(--s3) 0;font-weight:600;list-style:none;cursor:pointer}
 summary::-webkit-details-marker{display:none}
-summary .ic{margin-left:auto;font-size:18px;color:var(--faint);transition:transform .25s}
+summary:hover{color:var(--accent-text)}
+summary .ic{margin-left:auto;font-size:20px;color:var(--faint);transition:transform var(--mid) var(--ease-out)}
 details[open] summary .ic{transform:rotate(45deg)}
-details::details-content{block-size:0;overflow:hidden;transition:block-size .3s,content-visibility .3s allow-discrete}
-details[open]::details-content{block-size:auto}
-.ans{padding:0 44px 20px 2px;color:var(--muted)}
+.ans{max-width:38em;padding:0 var(--s7) var(--s5) 0;color:var(--muted)}
 
-footer{margin:96px 0 0;padding:32px 0 calc(48px + env(safe-area-inset-bottom));border-top:1px solid var(--line);color:var(--muted);font-size:15px}
-footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 24px}
+footer{margin:var(--s9) 0 0;padding:var(--s6) 0 calc(var(--s7) + env(safe-area-inset-bottom));border-top:1px solid var(--line);color:var(--muted);font-size:var(--t-s);line-height:var(--lh-s)}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:var(--s2) var(--s5)}
 footer p{margin:0}
 
-/* Фон по бокам: медленно падающие стрелки «скачивания» в два слоя (ближний и дальний) и мягкое свечение.
-   Только CSS: двигается transform, центр под текстом погашен маской, на узких экранах фона не видно */
+/* Фон по бокам: стрелки «скачивания» в два слоя и мягкое свечение. Неподвижный: анимация не ради украшения
+   (docs\UX-UI-правила.md, п. 4.9). Центр под текстом погашен маской, на узких экранах фона не видно */
 .bgfx{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;--fx:color-mix(in srgb,var(--accent) 15%,transparent);
   -webkit-mask-image:linear-gradient(90deg,#000,transparent calc(50% - 540px) calc(50% + 540px),#000);mask-image:linear-gradient(90deg,#000,transparent calc(50% - 540px) calc(50% + 540px),#000)}
 [data-theme=dark] .bgfx{--fx:color-mix(in srgb,var(--accent) 24%,transparent)}
-.bgfx::before{content:"";position:absolute;inset:0;animation:bgglow 16s ease-in-out infinite alternate;
+.bgfx::before{content:"";position:absolute;inset:0;opacity:.8;
   background:radial-gradient(42% 46% at 0% 28%,color-mix(in srgb,var(--accent) 14%,transparent),transparent 72%),radial-gradient(42% 46% at 100% 74%,color-mix(in srgb,var(--accent) 12%,transparent),transparent 72%)}
-.bgfx i{position:absolute;left:0;right:0;top:calc(-1 * var(--s));height:calc(100% + var(--s));background:var(--fx);will-change:transform;
-  -webkit-mask:var(--tile) 0 0/var(--s) var(--s) repeat;mask:var(--tile) 0 0/var(--s) var(--s) repeat;animation:bgfall var(--t) linear infinite}
-.bgfx .near{--s:260px;--t:48s;--tile:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg transform='translate(40 30) scale(1)'%3E%3Cpath d='M12 2v14M6 10l6 6 6-6M3 21h18'/%3E%3C/g%3E%3Cg transform='translate(176 118) scale(0.7)'%3E%3Cpath d='M12 2v14M6 10l6 6 6-6M3 21h18'/%3E%3C/g%3E%3Cg transform='translate(92 186) scale(1.2)'%3E%3Cpath d='M12 2v14M6 10l6 6 6-6M3 21h18'/%3E%3C/g%3E%3Ccircle cx='214' cy='40' r='2' fill='%23000' stroke='none'/%3E%3Ccircle cx='132' cy='96' r='1.5' fill='%23000' stroke='none'/%3E%3Ccircle cx='28' cy='150' r='1.5' fill='%23000' stroke='none'/%3E%3Ccircle cx='232' cy='222' r='2' fill='%23000' stroke='none'/%3E%3C/svg%3E")}
-.bgfx .far{--s:150px;--t:70s;--tile:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg transform='translate(96 20) scale(0.55)'%3E%3Cpath d='M12 2v14M6 10l6 6 6-6M3 21h18'/%3E%3C/g%3E%3Cg transform='translate(20 92) scale(0.45)'%3E%3Cpath d='M12 2v14M6 10l6 6 6-6M3 21h18'/%3E%3C/g%3E%3Ccircle cx='40' cy='30' r='1.2' fill='%23000' stroke='none'/%3E%3Ccircle cx='120' cy='110' r='1.2' fill='%23000' stroke='none'/%3E%3Ccircle cx='70' cy='135' r='1' fill='%23000' stroke='none'/%3E%3C/svg%3E");opacity:.55}
-@keyframes bgfall{to{transform:translateY(var(--s))}}
-@keyframes bgglow{from{opacity:.55}to{opacity:1}}
-.totop{position:fixed;right:max(20px,env(safe-area-inset-right));bottom:calc(20px + env(safe-area-inset-bottom));z-index:30;display:inline-flex;align-items:center;gap:8px;height:52px;
-  padding:0 22px 0 16px;border:2px solid color-mix(in srgb,#fff 28%,transparent);border-radius:999px;background:var(--accent);color:#fff;font:600 16px/1 var(--font);cursor:pointer;
-  box-shadow:0 8px 26px color-mix(in srgb,var(--accent) 55%,transparent),0 2px 6px rgba(0,0,0,.25);
-  opacity:0;transform:translateY(12px) scale(.9);pointer-events:none;transition:opacity .25s,transform .25s,background-color .15s}
-.totop .ic{font-size:22px}
+.bgfx i{position:absolute;inset:0;background:var(--fx);-webkit-mask:var(--tile) 0 0/var(--s) var(--s) repeat;mask:var(--tile) 0 0/var(--s) var(--s) repeat}
+.bgfx .near{--s:260px;--tile:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg transform='translate(40 30) scale(1)'%3E%3Cpath d='M12 2v14M6 10l6 6 6-6M3 21h18'/%3E%3C/g%3E%3Cg transform='translate(176 118) scale(0.7)'%3E%3Cpath d='M12 2v14M6 10l6 6 6-6M3 21h18'/%3E%3C/g%3E%3Cg transform='translate(92 186) scale(1.2)'%3E%3Cpath d='M12 2v14M6 10l6 6 6-6M3 21h18'/%3E%3C/g%3E%3Ccircle cx='214' cy='40' r='2' fill='%23000' stroke='none'/%3E%3Ccircle cx='132' cy='96' r='1.5' fill='%23000' stroke='none'/%3E%3Ccircle cx='28' cy='150' r='1.5' fill='%23000' stroke='none'/%3E%3Ccircle cx='232' cy='222' r='2' fill='%23000' stroke='none'/%3E%3C/svg%3E")}
+.bgfx .far{--s:150px;--tile:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg transform='translate(96 20) scale(0.55)'%3E%3Cpath d='M12 2v14M6 10l6 6 6-6M3 21h18'/%3E%3C/g%3E%3Cg transform='translate(20 92) scale(0.45)'%3E%3Cpath d='M12 2v14M6 10l6 6 6-6M3 21h18'/%3E%3C/g%3E%3Ccircle cx='40' cy='30' r='1.2' fill='%23000' stroke='none'/%3E%3Ccircle cx='120' cy='110' r='1.2' fill='%23000' stroke='none'/%3E%3Ccircle cx='70' cy='135' r='1' fill='%23000' stroke='none'/%3E%3C/svg%3E");opacity:.55}
+
+/* кнопка «Наверх» */
+.totop{position:fixed;right:max(var(--s4),env(safe-area-inset-right));bottom:calc(var(--s4) + env(safe-area-inset-bottom));z-index:30;display:inline-flex;align-items:center;gap:var(--s2);
+  height:48px;padding:0 var(--s5) 0 var(--s4);border:2px solid color-mix(in srgb,#fff 28%,transparent);border-radius:999px;background:var(--accent);color:#fff;
+  font:600 var(--t-m)/1 var(--font);cursor:pointer;box-shadow:0 8px 24px color-mix(in srgb,var(--accent) 55%,transparent),0 2px 8px rgba(0,0,0,.25);
+  opacity:0;transform:translateY(16px);pointer-events:none;transition:opacity var(--mid) var(--ease-out),transform var(--mid) var(--ease-out)}
+.totop .ic{font-size:24px}
 .totop.show{opacity:1;transform:none;pointer-events:auto}
 .totop:hover{background:var(--accent-hover)}
-.totop .ic{transition:transform .2s}
-.totop:hover .ic{transform:translateY(-2px)}
+.totop.show:active{transform:scale(.98)}
 
-/* появление при прокрутке */
-.js .rv{opacity:0;transform:translateY(18px);transition:opacity .7s cubic-bezier(.2,.7,.2,1),transform .7s cubic-bezier(.2,.7,.2,1)}
-.js .rv.in{opacity:1;transform:none}
-
-@media (max-width:960px){
-  .hero{padding:44px 0 40px}
-  .hero .wrap,.step-in,.two{grid-template-columns:minmax(0,1fr)}
-  .hero .wrap{gap:44px}
-  .two-head{position:static}
-  .two{gap:28px}
-  .ssw,.fd,.cards6,.pinmenu{margin-left:0}
-  .keys{justify-content:flex-start}
+/* ---- сенсорный экран: область нажатия не меньше 44×44 ---- */
+@media (pointer:coarse){
+  .icon-btn,.pp{width:44px;height:44px}
+  .langs button{min-width:44px;height:42px}
+  .nav a,.cp{min-height:44px}
 }
-@media (max-width:900px){
-  .nav{display:none}
+/* ---- очень узкий экран (320): в шапке только значок, название — для экранного диктора ---- */
+@media (max-width:359px){
+  .brand span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 }
-@media (max-width:760px){
-  .sec{padding-top:72px}
+/* ---- планшет ---- */
+@media (min-width:600px){
+  .wrap{padding:0 max(var(--s5),env(safe-area-inset-left))}
+  .top .wrap{column-gap:var(--s3)}
+  .brand{gap:var(--s3);height:64px;font-size:var(--t-l)}
+  .brand img{width:32px;height:32px}
+  .nav{justify-content:flex-start;gap:var(--s2)}
+  .nav a{font-size:var(--t-m)}
+  .chip{display:inline-flex}
+  h1{font-size:var(--t-h1);line-height:var(--lh-h1)}
+  .sec-h{font-size:var(--t-h2);line-height:var(--lh-h2)}
+  .pc .btn{width:auto}
+  .step{grid-template-columns:40px minmax(0,1fr);gap:0 var(--s5);padding-bottom:var(--s9)}
+  .step::before{left:19px;top:48px}
+  .num{width:40px;height:40px;font-size:var(--t-m)}
+  .step h3{font-size:var(--t-h3);line-height:var(--lh-h3)}
+  .addr-row{grid-template-columns:64px minmax(0,1fr) auto}
+  .addr-row .b{display:block}
+  .ctabs .cap{display:flex}
+  .esearch,.srch{display:flex}
+  .ehead>.ic{display:block}
+  .eh{font-size:var(--t-m)}
+  .fd-side{display:block}
+  .fd-main{grid-template-columns:152px minmax(0,1fr)}
+  .ss-b{padding:0 var(--s5) var(--s5)}
+  .ss-h{font-size:var(--t-h3)}
+  .ss-b p,.ss-k,.ss-btn{font-size:var(--t-s)}
+  .xpanel{right:calc(-1 * var(--s3))}
 }
-@media (max-width:560px){
-  .wrap{padding:0 16px}
-  .chip{display:none}
-  .top .wrap{gap:6px}
-  .langs button{padding:7px 8px}
-  .brand{font-size:17px}
-  .lead{font-size:17.5px}
-  .step{grid-template-columns:32px minmax(0,1fr);gap:0 14px;padding-bottom:64px}
-  .step::before{left:15px;top:40px}
-  .num{width:32px;height:32px;font-size:14px}
-  .step h3{font-size:21px}
-  .esearch,.srch,.fd-side,.ctabs .cap{display:none}
-  .fd-main{grid-template-columns:minmax(0,1fr)}
-  .ehead{gap:10px}
-  .xpanel{right:-4px}
-  .addr-row{grid-template-columns:minmax(0,1fr) auto}
-  .addr-row .b{display:none}
-  .ss-b{padding:0 18px 18px}
-  .ss-b h4{font-size:22px}
+/* ---- компьютер: меню в одну строку с логотипом ---- */
+@media (min-width:1024px){
+  :root{--head:80px}
+  .wrap{padding:0 max(var(--s6),env(safe-area-inset-left))}
+  .top .wrap{grid-template-columns:auto minmax(0,1fr) auto auto auto;grid-template-areas:"brand nav chip theme langs"}
+  .nav{justify-content:flex-end;margin:0 var(--s2) 0 0}
+  .nav a{padding:0 var(--s3)}
+  .nav a::after{left:var(--s3);right:var(--s3)}
+  .hero{padding:var(--s8) 0}
+  .hero .wrap{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--s8);align-items:center}
+  .sec{padding-top:var(--s9)}
+  .step-in{grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:var(--s6) var(--s8);align-items:start}
+  .two{grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:var(--s7) var(--s8);align-items:start}
+  .two-head{position:sticky;top:var(--s9)}
+  .ssw,.fd,.cards6,.pinmenu{margin-left:auto}
+  .keys{justify-content:flex-end}
+  .totop{right:max(var(--s5),env(safe-area-inset-right));bottom:calc(var(--s5) + env(safe-area-inset-bottom))}
 }
-/* «Эффекты анимации» в Windows выключены: без сдвигов и прокрутки, только плавное проявление.
-   Окна-примеры всё равно проигрываются (это обучение), у каждого есть пауза. */
+/* «Уменьшить движение»: без сдвигов. Окна-примеры всё равно проигрываются — записанное отступление
+   (docs\UX-UI-правила.md, в конце): это обучение «куда нажать», у каждого есть пауза */
 @media (prefers-reduced-motion:reduce){
-  .js .rv{transform:none;transition:opacity .6s ease}
-  .btn:hover>.ic,.link:hover .ic,.totop:hover .ic,.btn:active,.icon-btn:active{transform:none}
+  .btn:active,.icon-btn:active,.cp:active,.pp:active,.totop.show:active{transform:none}
+  .next.show{animation:none}
+  .nav a::after,summary .ic{transition:none}
+  .totop{transform:none;transition:opacity var(--mid)}
+  .play.demo .xpanel{animation-name:h-panel-still}
+  .play.m4 .devrow{animation-name:m4row-still}
 }
+@keyframes h-panel-still{0%,29%{opacity:0}34%,93%{opacity:1}98%,100%{opacity:0}}
+@keyframes m4row-still{0%,30%{opacity:0}37%,100%{opacity:1}}
 </style>
 </head>
 <body>
@@ -561,7 +594,7 @@ footer p{margin:0}
 
 <header class="top">
   <div class="wrap">
-    <a class="brand" href="#"><img src="icon.png" alt="" width="30" height="30">Sprout Saver</a>
+    <a class="brand" href="#"><img src="icon.png" alt="" width="32" height="32"><span>Sprout Saver</span></a>
     <nav class="nav">
       <a href="#steps" data-i="nav_steps">Встановлення</a>
       <a href="#use" data-i="nav_use">Як користуватися</a>
@@ -607,9 +640,9 @@ footer p{margin:0}
         <div class="dlb tgt" style="--d:0s"><i><svg class="ic d"><use href="#i-download-simple"/></svg><svg class="ic k"><use href="#i-check"/></svg></i><span data-i="d_btn">Завантажити</span><span class="cur first" style="--fx:-170px;--fy:110px"><svg><use href="#i-cursor"/></svg></span></div>
       </div>
       <div class="xpanel" aria-hidden="true">
-        <div class="xh"><span class="xl"><svg class="ic"><use href="#i-download-simple"/></svg></span><b>Sprout Saver</b><span class="xg" data-i="d_clear">Очистити</span></div>
+        <div class="xh"><span class="xl"><svg class="ic"><use href="#i-download-simple"/></svg></span><b>Sprout Saver</b><span class="xg" data-i="d_clear">Прибрати готові</span></div>
         <div class="xr r1"><div class="xn"><span data-i="d_file1">Урок 3. Композиція</span></div><div class="xm"><span class="pct"></span><span class="xok"><svg class="ic"><use href="#i-check"/></svg><span data-i="d_done">Готово</span></span></div><div class="xb"><b></b></div></div>
-        <div class="xr"><div class="xn"><svg class="ic"><use href="#i-music-note"/></svg><span data-i="d_file2">Улюблена пісня</span></div><div class="xm"><span class="xok on"><svg class="ic"><use href="#i-check"/></svg><span data-i="d_done">Готово</span></span></div><div class="xb"><b style="width:100%"></b></div></div>
+        <div class="xr"><div class="xn"><svg class="ic"><use href="#i-music-note"/></svg><span data-i="d_file2">Улюблена пісня</span></div><div class="xm"><span class="xok on"><svg class="ic"><use href="#i-check"/></svg><span data-i="d_done">Готово</span></span></div></div>
       </div>
     </div>
   </div>
@@ -635,14 +668,14 @@ footer p{margin:0}
           <div class="mock m1 anim rv" style="--T:7s">
 <button class="pp" type="button" aria-label="Пауза" data-l="pause"><svg class="ic i-pause"><use href="#i-pause"/></svg><svg class="ic i-play"><use href="#i-play"/></svg></button>
             <div class="w cw" aria-hidden="true">
-              <div class="ctabs"><div class="ctab"><img src="icon.png" alt=""><span>Sprout Saver</span></div>
+              <div class="ctabs"><div class="ctab"><img src="icon.png" alt="" width="16" height="16"><span>Sprout Saver</span></div>
                 <div class="cap"><span><svg class="ic"><use href="#i-minus"/></svg></span><span><svg class="ic"><use href="#i-square"/></svg></span><span><svg class="ic"><use href="#i-x"/></svg></span></div></div>
               <div class="ctool"><svg class="ic"><use href="#i-arrow-left"/></svg><svg class="ic"><use href="#i-arrow-clockwise"/></svg>
                 <div class="omni"><span>oleksandrtymoshenkowork-dev.github.io/sproutsaver</span></div><span class="dlic"><svg class="ic"><use href="#i-download-simple"/></svg></span></div>
               <div class="cpage">
                 <div class="lines"><i style="width:46%"></i><i style="width:70%"></i><i style="width:58%"></i><i style="width:64%"></i><i style="width:40%"></i></div>
                 <div class="bubble">
-                  <h5 data-i="m1_t">Нещодавня історія завантажень</h5>
+                  <p class="bt" data-i="m1_t">Нещодавня історія завантажень</p>
                   <div class="brow">
                     <div class="warnrow">
                       <span class="bico"><svg class="ic"><use href="#i-warning"/></svg></span>
@@ -676,7 +709,7 @@ footer p{margin:0}
             <div class="ssw" aria-hidden="true">
               <div class="ss-t cap"><span><svg class="ic"><use href="#i-x"/></svg></span></div>
               <div class="ss-b">
-                <h4 data-i="m2_h">Windows захистила ваш ПК</h4>
+                <p class="ss-h" data-i="m2_h">Windows захистила ваш ПК</p>
                 <p data-i="m2_p">Фільтр SmartScreen для Microsoft Defender запобіг запуску нерозпізнаної програми. Запуск цієї програми може поставити ваш ПК під загрозу.</p>
                 <div class="ss-sw">
                   <div class="ss-a">
@@ -747,7 +780,7 @@ footer p{margin:0}
                 <div class="cap"><span><svg class="ic"><use href="#i-minus"/></svg></span><span><svg class="ic"><use href="#i-square"/></svg></span><span><svg class="ic"><use href="#i-x"/></svg></span></div></div>
               <div class="ctool"><svg class="ic"><use href="#i-arrow-left"/></svg><svg class="ic"><use href="#i-arrow-clockwise"/></svg><div class="omni"><svg class="ic"><use href="#i-google-chrome-logo"/></svg><span>chrome://extensions</span></div></div>
               <div class="cpage">
-                <div class="ehead"><svg class="ic"><use href="#i-list"/></svg><h5 data-i="m4_h">Розширення</h5>
+                <div class="ehead"><svg class="ic"><use href="#i-list"/></svg><p class="eh" data-i="m4_h">Розширення</p>
                   <div class="esearch"><svg class="ic"><use href="#i-magnifying-glass"/></svg><span data-i="m4_s">Пошук у розширеннях</span></div>
                   <div class="devt tgt" style="--d:.36s"><span data-i="m4_dev">Режим розробника</span><span class="tg"></span><span class="cur first" style="--fx:-130px;--fy:90px"><svg><use href="#i-cursor"/></svg></span></div></div>
                 <div class="devwrap"><div><div class="devrow">
@@ -805,18 +838,18 @@ footer p{margin:0}
         <div class="step-in">
           <div class="rv">
             <h3 data-i="s6_h">Готово</h3>
-            <p data-i="s6_p">З’явиться картка Sprout Saver. Оновіть відкриті сторінки клавішею <kbd>F5</kbd>, і на відео з’явиться кнопка «Завантажити».</p>
+            <p data-i="s6_p">З’явиться картка Sprout Saver, і відкриється сторінка з короткими підказками. На відео з’явиться кнопка «Завантажити»; якщо її немає, оновіть сторінку клавішею <kbd>F5</kbd>.</p>
             <p class="small" data-i="s6_s">Щоб значок розширення був завжди під рукою, натисніть значок пазла праворуч від адресного рядка, а потім шпильку біля Sprout Saver.</p>
           </div>
           <div class="mock cards6 rv" aria-hidden="true">
             <div class="xcard">
-              <div class="top6"><img src="icon.png" alt="">
+              <div class="top6"><img src="icon.png" alt="" width="40" height="40">
                 <div><div class="n">Sprout Saver<span class="v" data-ver="plain"></span></div><p class="d" data-i="m6_d">Завантажує відео й музику майже з будь-яких сайтів.</p></div></div>
               <div class="bot"><span class="pill" data-i="m6_more">Деталі</span><span class="pill" data-i="m6_del">Видалити</span><svg class="ic"><use href="#i-arrow-clockwise"/></svg><span class="tg"></span></div>
             </div>
             <div class="pinmenu">
-              <h5 data-i="m4_h">Розширення</h5>
-              <div><img src="icon.png" alt="">Sprout Saver<span class="pin tgt hot"><svg class="ic"><use href="#i-push-pin"/></svg></span></div>
+              <p class="pmh" data-i="m4_h">Розширення</p>
+              <div><img src="icon.png" alt="" width="16" height="16">Sprout Saver<span class="pin tgt hot"><svg class="ic"><use href="#i-push-pin"/></svg></span></div>
             </div>
           </div>
         </div>
@@ -834,9 +867,9 @@ footer p{margin:0}
     <div class="rv">
       <div class="feat"><span class="fi"><svg class="ic"><use href="#i-cursor-click"/></svg></span><h3 data-i="u1_h">Кнопка на відео</h3><p data-i="u1_p">Наведіть мишку на відео, і в кутку з’явиться кнопка «Завантажити». Натисніть її, і відео почне завантажуватися.</p></div>
       <div class="feat"><span class="fi"><svg class="ic"><use href="#i-music-note"/></svg></span><h3 data-i="u2_h">Музика в MP3</h3><p data-i="u2_p">Натисніть значок Sprout Saver на панелі браузера. Там є «MP3» для будь-якого відео та «Увесь плейлист» для плейлистів і альбомів YouTube та YouTube Music.</p></div>
-      <div class="feat"><span class="fi"><svg class="ic"><use href="#i-folder-open"/></svg></span><h3 data-i="u3_h">Куди зберігається</h3><p data-i="u3_p">У звичайну папку «Завантаження», відео у форматі MP4. Унизу сторінки з’являється панель із прогресом, паузою і скасуванням.</p></div>
+      <div class="feat"><span class="fi"><svg class="ic"><use href="#i-folder-open"/></svg></span><h3 data-i="u3_h">Куди зберігається</h3><p data-i="u3_p">У звичайну папку «Завантаження». Відео — у найвищій якості, яку дає сайт, у MP4; MKV, WebM, MP3 чи M4A можна вибрати в налаштуваннях. Унизу сторінки з’являється панель із прогресом, паузою і скасуванням.</p></div>
       <div class="feat"><span class="fi"><svg class="ic"><use href="#i-arrow-clockwise"/></svg></span><h3 data-i="u4_h">Оновлюється саме</h3><p data-i="u4_p">Коли вийде нова версія, на значку з’явиться червоний «!». Натисніть «Оновити», і все.</p></div>
-      <div class="feat"><span class="fi"><svg class="ic"><use href="#i-gear-six"/></svg></span><h3 data-i="u5_h">Налаштування</h3><p data-i="u5_p">Значок розширення, потім «Налаштування»: коли показувати кнопку, у якому куті, колір і мова. Кнопки можна вимкнути на окремому сайті.</p></div>
+      <div class="feat"><span class="fi"><svg class="ic"><use href="#i-gear-six"/></svg></span><h3 data-i="u5_h">Налаштування</h3><p data-i="u5_p">Значок розширення, потім «Налаштування»: формат файлу, коли показувати кнопку, у якому куті, колір і мова. Кнопки можна вимкнути на окремому сайті. Віконце розширення відкривається й клавішами <kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>D</kbd>.</p></div>
     </div>
   </div>
 </section>
@@ -853,10 +886,11 @@ footer p{margin:0}
       <details><summary><span data-i="q2">Антивірус блокує або видалив файл</span><svg class="ic"><use href="#i-plus"/></svg></summary><div class="ans" data-i="a2">Це хибне спрацювання: антивіруси часто так реагують на програми для завантаження відео. Дозвольте файл в антивірусі або додайте папку <code>%LOCALAPPDATA%\SproutSaver</code> до винятків, а потім запустіть інсталятор ще раз.</div></details>
       <details><summary><span data-i="q3">Немає режиму розробника або кнопки «Завантажити розпаковане розширення»</span><svg class="ic"><use href="#i-plus"/></svg></summary><div class="ans" data-i="a3">Найімовірніше, це робочий комп’ютер, і адміністратор заборонив розширення. На такому комп’ютері, на жаль, не вийде.</div></details>
       <details><summary><span data-i="q4">Кнопка пише «Немає зв’язку»</span><svg class="ic"><use href="#i-plus"/></svg></summary><div class="ans" data-i="a4">Натисніть <kbd>F5</kbd>: сторінка оновиться, і все запрацює.</div></details>
-      <details><summary><span data-i="q5">У панелі помилка «native messaging host not found»</span><svg class="ic"><use href="#i-plus"/></svg></summary><div class="ans" data-i="a5">Запустіть інсталятор ще раз і перезапустіть браузер.</div></details>
+      <details><summary><span data-i="q5">У панелі написано «Помічника Sprout Saver не знайдено»</span><svg class="ic"><use href="#i-plus"/></svg></summary><div class="ans" data-i="a5">Запустіть інсталятор ще раз і перезапустіть браузер.</div></details>
       <details><summary><span data-i="q6">Відео на незнайомому сайті не завантажилося</span><svg class="ic"><use href="#i-plus"/></svg></summary><div class="ans" data-i="a6">Увімкніть відео на кілька секунд, натисніть значок Sprout Saver і завантажте рядок «Потік …».</div></details>
       <details><summary><span data-i="q7">На картці розширення з’явилася кнопка «Помилки»</span><svg class="ic"><use href="#i-plus"/></svg></summary><div class="ans" data-i="a7">Відкрийте її і натисніть «Очистити все». Якщо розширення при цьому не працює, натисніть круглу стрілку на картці, а потім <kbd>F5</kbd> на сторінці.</div></details>
       <details><summary><span data-i="q8">Що не завантажується взагалі</span><svg class="ic"><use href="#i-plus"/></svg></summary><div class="ans" data-i="a8">Netflix, Megogo, Sweet.tv та інші онлайн-кінотеатри: там відео захищене від копіювання.</div></details>
+      <details><summary><span data-i="q11">Які дані читає розширення і куди їх передає?</span><svg class="ic"><use href="#i-plus"/></svg></summary><div class="ans" data-i="a11">Адресу й назву відкритої сторінки та посилання на відео в ній. Передає їх лише помічникові на вашому комп’ютері, а він завантажує відео просто із сайту. Якщо на сайті потрібен вхід, помічник на час завантаження отримує куки цього сайту й потім видаляє їх; вхід у Google і YouTube не передається. Реклами, стеження й збору статистики немає.</div></details>
       <details><summary><span data-i="q9">Як видалити</span><svg class="ic"><use href="#i-plus"/></svg></summary><div class="ans" data-i="a9">На сторінці розширень натисніть «Видалити» на картці Sprout Saver. Потім вставте <code>%LOCALAPPDATA%</code> в адресний рядок Провідника і видаліть папку SproutSaver.</div></details>
       <details><summary><span data-i="q10">Чи працює у Firefox, Safari або на телефоні?</span><svg class="ic"><use href="#i-plus"/></svg></summary><div class="ans" data-i="a10">Ні. Потрібен Chrome, Edge або Opera на комп’ютері з Windows 10 чи 11.</div></details>
     </div>
@@ -888,7 +922,7 @@ const T = {
     pc_step: "Скачать установщик можно на компьютере с Windows.",
     cta: "Скачать установщик", cta_sub: "Windows 10 и 11, бесплатно", how: "Как установить",
     next: "Файл скачивается. Дальше откройте его: шаг 2 ниже.",
-    d_title: "Урок 3. Композиция", d_btn: "Скачать", d_clear: "Очистить", d_file1: "Урок 3. Композиция", d_file2: "Любимая песня", d_done: "Готово",
+    d_title: "Урок 3. Композиция", d_btn: "Скачать", d_clear: "Убрать готовые", d_file1: "Урок 3. Композиция", d_file2: "Любимая песня", d_done: "Готово",
     steps_h: "Установка за 5 шагов",
     steps_p: "Самое сложное установщик делает сам. Курсор на картинках показывает, куда нажать. На картинках Windows 11 и Google Chrome.",
     s1_h: "Скачайте установщик",
@@ -922,15 +956,15 @@ const T = {
     m5_t: "Выберите каталог расширения", m5_dl: "Загрузки", m5_search: "Поиск", m5_org: "Упорядочить", m5_new: "Новая папка",
     m5_home: "Главная", m5_desk: "Рабочий стол", m5_docs: "Документы", m5_f: "Папка:", m5_ok: "Выбор папки", m5_no: "Отмена",
     s6_h: "Готово",
-    s6_p: "Появится карточка Sprout Saver. Обновите открытые страницы клавишей <kbd>F5</kbd>, и на видео появится кнопка «Скачать».",
+    s6_p: "Появится карточка Sprout Saver, и откроется страница с короткими подсказками. На видео появится кнопка «Скачать»; если её нет, обновите страницу клавишей <kbd>F5</kbd>.",
     s6_s: "Чтобы значок расширения всегда был под рукой, нажмите значок пазла справа от адресной строки, а затем булавку рядом с Sprout Saver.",
     m6_d: "Скачивает видео и музыку почти с любых сайтов.", m6_more: "Сведения", m6_del: "Удалить",
     use_h: "Как пользоваться", use_p: "После установки всё работает само. Вот что стоит знать.",
     u1_h: "Кнопка на видео", u1_p: "Наведите мышь на видео, и в углу появится кнопка «Скачать». Нажмите её, и видео начнёт скачиваться.",
     u2_h: "Музыка в MP3", u2_p: "Нажмите значок Sprout Saver на панели браузера. Там есть «MP3» для любого видео и «Весь плейлист» для плейлистов и альбомов YouTube и YouTube Music.",
-    u3_h: "Куда сохраняется", u3_p: "В обычную папку «Загрузки», видео в формате MP4. Внизу страницы появляется панель с прогрессом, паузой и отменой.",
+    u3_h: "Куда сохраняется", u3_p: "В обычную папку «Загрузки». Видео — в самом высоком качестве, какое даёт сайт, в MP4; MKV, WebM, MP3 или M4A можно выбрать в настройках. Внизу страницы появляется панель с прогрессом, паузой и отменой.",
     u4_h: "Обновляется само", u4_p: "Когда выйдет новая версия, на значке появится красный «!». Нажмите «Обновить», и всё.",
-    u5_h: "Настройки", u5_p: "Значок расширения, затем «Настройки»: когда показывать кнопку, в каком углу, цвет и язык. Кнопки можно отключить на отдельном сайте.",
+    u5_h: "Настройки", u5_p: "Значок расширения, затем «Настройки»: формат файла, когда показывать кнопку, в каком углу, цвет и язык. Кнопки можно отключить на отдельном сайте. Окошко расширения открывается и клавишами <kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>D</kbd>.",
     help_h: "Если что-то не так",
     help_tip: "Самое простое решение: запустите установщик ещё раз. Он сам найдёт, что сломалось, и починит, а то, что уже скачано, второй раз качать не будет.",
     req: "Нужно: Windows 10 или 11, браузер Chrome, Edge или Opera и интернет. Права администратора не нужны.",
@@ -938,12 +972,13 @@ const T = {
     q2: "Антивирус блокирует или удалил файл", a2: "Это ложное срабатывание: антивирусы часто так реагируют на программы для скачивания видео. Разрешите файл в антивирусе или добавьте папку <code>%LOCALAPPDATA%\\SproutSaver</code> в исключения, а затем запустите установщик ещё раз.",
     q3: "Нет режима разработчика или кнопки «Загрузить распакованное расширение»", a3: "Скорее всего, это рабочий компьютер, и администратор запретил расширения. На таком компьютере, к сожалению, не получится.",
     q4: "Кнопка пишет «Нет связи»", a4: "Нажмите <kbd>F5</kbd>: страница обновится, и всё заработает.",
-    q5: "В панели ошибка «native messaging host not found»", a5: "Запустите установщик ещё раз и перезапустите браузер.",
+    q5: "В панели написано «Помощник Sprout Saver не найден»", a5: "Запустите установщик ещё раз и перезапустите браузер.",
     q6: "Видео на незнакомом сайте не скачалось", a6: "Включите видео на несколько секунд, нажмите значок Sprout Saver и скачайте строку «Поток …».",
     q7: "На карточке расширения появилась кнопка «Ошибки»", a7: "Откройте её и нажмите «Удалить все». Если расширение при этом не работает, нажмите круглую стрелку на карточке, а затем <kbd>F5</kbd> на странице.",
     q8: "Что не скачивается вообще", a8: "Netflix, Megogo, Sweet.tv и другие онлайн-кинотеатры: там видео защищено от копирования.",
     q9: "Как удалить", a9: "На странице расширений нажмите «Удалить» на карточке Sprout Saver. Затем вставьте <code>%LOCALAPPDATA%</code> в адресную строку Проводника и удалите папку SproutSaver.",
     q10: "Работает ли в Firefox, Safari или на телефоне?", a10: "Нет. Нужен Chrome, Edge или Opera на компьютере с Windows 10 или 11.",
+    q11: "Какие данные читает расширение и куда их передаёт?", a11: "Адрес и название открытой страницы и ссылки на видео в ней. Передаёт их только помощнику на вашем компьютере, а он скачивает видео прямо с сайта. Если на сайте нужен вход, помощник на время загрузки получает куки этого сайта и потом удаляет их; вход в Google и YouTube не передаётся. Рекламы, слежки и сбора статистики нет.",
     f1: "Sprout Saver сделан для друзей и знакомых. Скачивайте только то, что вправе сохранять.",
   },
   en: {
@@ -958,7 +993,7 @@ const T = {
     pc_step: "The installer can be downloaded on a Windows computer.",
     cta: "Download the installer", cta_sub: "Windows 10 and 11, free", how: "How to install",
     next: "The file is downloading. Next, open it: see step 2 below.",
-    d_title: "Lesson 3. Composition", d_btn: "Download", d_clear: "Clear", d_file1: "Lesson 3. Composition", d_file2: "Favorite song", d_done: "Done",
+    d_title: "Lesson 3. Composition", d_btn: "Download", d_clear: "Clear finished", d_file1: "Lesson 3. Composition", d_file2: "Favorite song", d_done: "Done",
     steps_h: "Setup in 5 steps",
     steps_p: "The installer does the hard part. The cursor in each picture shows where to click. The pictures show Windows 11 and Google Chrome.",
     s1_h: "Download the installer",
@@ -992,15 +1027,15 @@ const T = {
     m5_t: "Select the extension directory.", m5_dl: "Downloads", m5_search: "Search", m5_org: "Organize", m5_new: "New folder",
     m5_home: "Home", m5_desk: "Desktop", m5_docs: "Documents", m5_f: "Folder:", m5_ok: "Select Folder", m5_no: "Cancel",
     s6_h: "Done",
-    s6_p: "A Sprout Saver card appears. Reload open pages with <kbd>F5</kbd>, and videos will show a Download button.",
+    s6_p: "A Sprout Saver card appears and a short tips page opens. Videos will show a Download button; if not, reload the page with <kbd>F5</kbd>.",
     s6_s: "To keep the extension icon handy, click the puzzle icon to the right of the address bar, then the pin next to Sprout Saver.",
     m6_d: "Downloads videos and music from almost any website.", m6_more: "Details", m6_del: "Remove",
     use_h: "How to use it", use_p: "Once installed, everything works by itself. Here's what to know.",
     u1_h: "A button on every video", u1_p: "Hover over a video, and a Download button appears in the corner. Click it, and the video starts downloading.",
     u2_h: "Music as MP3", u2_p: "Click the Sprout Saver icon in the browser toolbar. It has MP3 for any video and Whole playlist for YouTube and YouTube Music playlists and albums.",
-    u3_h: "Where files go", u3_p: "To your usual Downloads folder, videos as MP4. A panel at the bottom of the page shows progress and lets you pause or cancel.",
+    u3_h: "Where files go", u3_p: "To your usual Downloads folder. Videos come in the best quality the site offers, as MP4; MKV, WebM, MP3 or M4A can be chosen in settings. A panel at the bottom of the page shows progress and lets you pause or cancel.",
     u4_h: "Updates itself", u4_p: "When a new version comes out, a red “!” appears on the icon. Click Update, and that's it.",
-    u5_h: "Settings", u5_p: "Extension icon, then Settings: when to show the button, which corner, color and language. You can turn the buttons off on specific sites.",
+    u5_h: "Settings", u5_p: "Extension icon, then Settings: file format, when to show the button, which corner, color and language. You can turn the buttons off on specific sites. The extension window also opens with <kbd>Alt</kbd> + <kbd>Shift</kbd> + <kbd>D</kbd>.",
     help_h: "If something goes wrong",
     help_tip: "The simplest fix: run the installer again. It finds what's broken and repairs it, without downloading again what's already there.",
     req: "Requirements: Windows 10 or 11, Chrome, Edge or Opera, and an internet connection. No administrator rights needed.",
@@ -1008,12 +1043,13 @@ const T = {
     q2: "The antivirus blocks or deleted the file", a2: "It's a false positive: antivirus programs often react this way to video downloaders. Allow the file in your antivirus or add the <code>%LOCALAPPDATA%\\SproutSaver</code> folder to its exclusions, then run the installer again.",
     q3: "There's no Developer mode or “Load unpacked” button", a3: "Most likely it's a work computer, and the administrator has blocked extensions. Unfortunately, it won't work there.",
     q4: "The button says “No connection”", a4: "Press <kbd>F5</kbd>: the page reloads, and everything works.",
-    q5: "The panel shows “native messaging host not found”", a5: "Run the installer again and restart the browser.",
+    q5: "The panel says the Sprout Saver helper isn't on this computer", a5: "Run the installer again and restart the browser.",
     q6: "A video on an unfamiliar site didn't download", a6: "Play the video for a few seconds, click the Sprout Saver icon and download the “Stream …” line.",
     q7: "An “Errors” button appeared on the extension card", a7: "Open it and click “Clear all”. If the extension still doesn't work, click the round arrow on the card, then press <kbd>F5</kbd> on the page.",
     q8: "What can't be downloaded at all", a8: "Netflix and other streaming services: their videos are copy-protected.",
     q9: "How to remove it", a9: "On the extensions page, click “Remove” on the Sprout Saver card. Then paste <code>%LOCALAPPDATA%</code> into the File Explorer address bar and delete the SproutSaver folder.",
     q10: "Does it work in Firefox, Safari or on a phone?", a10: "No. You need Chrome, Edge or Opera on a Windows 10 or 11 computer.",
+    q11: "What data does the extension read, and where does it send it?", a11: "The address and title of the open page and the video links on it. It passes them only to the helper on your computer, which downloads the video straight from the site. If the site needs a sign-in, the helper gets that site's cookies for the download and deletes them afterwards; Google and YouTube sign-ins are never passed on. No ads, no tracking, no statistics.",
     f1: "Sprout Saver is made for friends and family. Only download what you have the right to keep.",
   },
 };
@@ -1095,7 +1131,7 @@ fetch("release/version.json", { cache: "no-cache" })
 function setTheme(next, save) {
   const change = () => {
     root.dataset.theme = next;
-    document.getElementById("tc").content = next === "dark" ? "#0e0e11" : "#f7f7f8";
+    document.getElementById("tc").content = next === "dark" ? "#131318" : "#f7f7f8";
   };
   if (document.startViewTransition && !reduce) document.startViewTransition(change); else change();
   if (save) { try { localStorage.setItem("theme", next); } catch {} }
