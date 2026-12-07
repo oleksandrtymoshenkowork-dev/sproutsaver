@@ -146,7 +146,7 @@ h1{margin:0 0 var(--s4);font:500 var(--t-h2)/var(--lh-h2) var(--display);letter-
 .pc .url{display:block;margin-top:var(--s3);color:var(--faint);font:var(--t-xs)/var(--lh-xs) var(--mono);overflow-wrap:anywhere}
 
 /* демо на первом экране: видео с кнопкой расширения и панель загрузок (копии настоящих из расширения) */
-.demo{--T:9s;position:relative;padding:0 0 var(--s7)}
+.demo{--T:10.8s;position:relative;padding:0 0 var(--s7)}
 .player{position:relative;aspect-ratio:16/9;border-radius:var(--r-xl);overflow:hidden;background:#17181f;
   box-shadow:0 24px 48px -24px rgba(16,16,30,.45),0 0 0 1px rgba(0,0,0,.06)}
 .art{position:absolute;inset:0}
@@ -243,7 +243,7 @@ section{scroll-margin-top:var(--head)}
 .copy1{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s3);margin-top:var(--s2)}
 
 /* ---- окна-примеры (картинки, нарисованные разметкой: aria-hidden, надписи из настоящих Windows и Chrome) ---- */
-.mock{--T:8s;font:var(--t-xs)/1.4 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;user-select:none;-webkit-user-select:none;cursor:default}
+.mock{--T:9.6s;font:var(--t-xs)/1.4 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;user-select:none;-webkit-user-select:none;cursor:default}
 .w{position:relative;overflow:hidden;border-radius:var(--r);background:var(--w-bg);color:var(--w-ink);box-shadow:var(--w-shadow)}
 .cap{display:flex;margin-left:auto;align-self:stretch}
 .cap span{display:grid;place-items:center;width:44px;font-size:12px}
@@ -465,15 +465,15 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:var(-
 footer p{margin:0}
 
 /* Фон по бокам: стрелки «скачивания» в два слоя и мягкое свечение. Стрелки очень медленно стекают вниз (ближний слой
-   ~3,5 px/с, дальний ~1,4 px/с) и «дышат» яркостью, слои вразнобой (13–23 с); просьба владельца, записано в docs\UX-UI-правила.md). Центр под текстом погашен маской, на узких экранах фона не видно */
+   ~2,4 px/с, дальний ~0,9 px/с) и «дышат» яркостью, слои вразнобой (20–34 с); просьба владельца, записано в docs\UX-UI-правила.md). Центр под текстом погашен маской, на узких экранах фона не видно */
 .bgfx{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;--fx:color-mix(in srgb,var(--accent) 15%,transparent);
   -webkit-mask-image:linear-gradient(90deg,#000,transparent calc(50% - 540px) calc(50% + 540px),#000);mask-image:linear-gradient(90deg,#000,transparent calc(50% - 540px) calc(50% + 540px),#000)}
 [data-theme=dark] .bgfx{--fx:color-mix(in srgb,var(--accent) 24%,transparent)}
 .bgfx::before{content:"";position:absolute;inset:0;opacity:.8;
   background:radial-gradient(42% 46% at 0% 28%,color-mix(in srgb,var(--accent) 14%,transparent),transparent 72%),radial-gradient(42% 46% at 100% 74%,color-mix(in srgb,var(--accent) 12%,transparent),transparent 72%)}
-.bgfx::before{animation:bg-breathe 19s ease-in-out infinite alternate}
-.bgfx .near{animation:bg-twinkle 13s ease-in-out infinite alternate,bg-fall 75s linear infinite}
-.bgfx .far{animation:bg-twinkle 23s ease-in-out -9s infinite alternate-reverse,bg-fall 110s linear -40s infinite}
+.bgfx::before{animation:bg-breathe 28s ease-in-out infinite alternate}
+.bgfx .near{animation:bg-twinkle 20s ease-in-out infinite alternate,bg-fall 110s linear infinite}
+.bgfx .far{animation:bg-twinkle 34s ease-in-out -13s infinite alternate-reverse,bg-fall 165s linear -60s infinite}
 @keyframes bg-breathe{from{opacity:.6}to{opacity:1}}
 @keyframes bg-twinkle{from{opacity:.45}to{opacity:1}}
 @keyframes bg-fall{to{transform:translateY(var(--s))}} /* ровно на одну плитку — круг без шва */
@@ -699,7 +699,7 @@ summary:active{transform:scale(.99);transition-duration:60ms}
             <p class="pc-step nowin-only"><svg class="ic"><use href="#i-desktop"/></svg><span data-i="pc_step">Завантажити інсталятор можна на комп’ютері з Windows.</span></p>
             <p class="next" role="status"><svg class="ic"><use href="#i-info"/></svg><span data-i="next">Файл завантажується. Далі відкрийте його: крок 2 нижче.</span></p>
           </div>
-          <div class="mock m1 anim rv" style="--T:7s">
+          <div class="mock m1 anim rv" style="--T:8.4s">
 <button class="pp" type="button" aria-label="Пауза" data-l="pause"><svg class="ic i-pause"><use href="#i-pause"/></svg><svg class="ic i-play"><use href="#i-play"/></svg></button>
             <div class="w cw" aria-hidden="true">
               <div class="ctabs"><div class="ctab"><img src="icon.png" alt="" width="16" height="16"><span>Sprout Saver</span></div>
@@ -715,7 +715,7 @@ summary:active{transform:scale(.99);transition-duration:60ms}
                       <span class="bico"><svg class="ic"><use href="#i-warning"/></svg></span>
                       <span class="bname" data-i="m1_file">Встановити Sprout Saver.bat</span>
                       <span class="bsub" data-i="m1_warn">Файли такого типу рідко завантажують, вони можуть бути небезпечними</span>
-                      <div class="bbtns"><span class="pill" data-i="m1_del">Видалити</span><span class="pill fill tgt hot" style="--d:.7s"><span data-i="m1_keep">Зберегти</span><span class="cur" style="--fx:-90px;--fy:40px"><svg><use href="#i-cursor"/></svg></span></span></div>
+                      <div class="bbtns"><span class="pill" data-i="m1_del">Видалити</span><span class="pill fill tgt hot" style="--d:.84s"><span data-i="m1_keep">Зберегти</span><span class="cur" style="--fx:-90px;--fy:40px"><svg><use href="#i-cursor"/></svg></span></span></div>
                     </div>
                     <div class="okrow">
                       <span class="bico"><svg class="ic"><use href="#i-file"/></svg></span>
@@ -738,7 +738,7 @@ summary:active{transform:scale(.99);transition-duration:60ms}
             <p data-i="s2_p">Натисніть на файл у списку завантажень браузера або двічі клацніть його в папці «Завантаження». Якщо з’явиться синє вікно, натисніть <span class="ui">Докладніше</span>, а потім <span class="ui">Усе одно запустити</span>.</p>
             <p class="small" data-i="s2_s">Windows показує це вікно для кожної нової програми з інтернету. Це не означає, що файл заражений.</p>
           </div>
-          <div class="mock m2 anim rv" style="--T:9s">
+          <div class="mock m2 anim rv" style="--T:10.8s">
 <button class="pp" type="button" aria-label="Пауза" data-l="pause"><svg class="ic i-pause"><use href="#i-pause"/></svg><svg class="ic i-play"><use href="#i-play"/></svg></button>
             <div class="ssw" aria-hidden="true">
               <div class="ss-t cap"><span><svg class="ic"><use href="#i-x"/></svg></span></div>
@@ -747,13 +747,13 @@ summary:active{transform:scale(.99);transition-duration:60ms}
                 <p data-i="m2_p">Фільтр SmartScreen для Microsoft Defender запобіг запуску нерозпізнаної програми. Запуск цієї програми може поставити ваш ПК під загрозу.</p>
                 <div class="ss-sw">
                   <div class="ss-a">
-                    <span class="ss-link tgt" style="--d:.2s"><span data-i="m2_more">Докладніше</span><span class="cur first" style="--fx:120px;--fy:70px"><svg><use href="#i-cursor"/></svg></span></span>
+                    <span class="ss-link tgt" style="--d:.24s"><span data-i="m2_more">Докладніше</span><span class="cur first" style="--fx:120px;--fy:70px"><svg><use href="#i-cursor"/></svg></span></span>
                     <div class="ss-btns"><span class="ss-btn" data-i="m2_dont">Не запускати</span></div>
                   </div>
                   <div class="ss-b2">
                     <p class="ss-k"><span data-i="m2_app">Програма:</span> <span data-i="m1_file">Встановити Sprout Saver.bat</span></p>
                     <p class="ss-k"><span data-i="m2_pubk">Видавець:</span> <span data-i="m2_pubv">Невідомий видавець</span></p>
-                    <div class="ss-btns"><span class="ss-btn tgt hot" style="--d:4s"><span data-i="m2_run">Усе одно запустити</span><span class="cur" style="--fx:-150px;--fy:-50px"><svg><use href="#i-cursor"/></svg></span></span><span class="ss-btn" data-i="m2_dont">Не запускати</span></div>
+                    <div class="ss-btns"><span class="ss-btn tgt hot" style="--d:4.8s"><span data-i="m2_run">Усе одно запустити</span><span class="cur" style="--fx:-150px;--fy:-50px"><svg><use href="#i-cursor"/></svg></span></span><span class="ss-btn" data-i="m2_dont">Не запускати</span></div>
                   </div>
                 </div>
               </div>
@@ -770,7 +770,7 @@ summary:active{transform:scale(.99);transition-duration:60ms}
             <p data-i="s3_p">Відкриється чорне вікно. Нічого не натискайте: воно саме завантажить і налаштує все потрібне, це близько 300 МБ. Коли з’явиться зелене «Готово!», браузер сам відкриє сторінку розширень.</p>
             <p class="small" data-i="s3_s">Після «Готово!» вікно можна закрити, а завантажений файл видалити.</p>
           </div>
-          <div class="mock m3 anim rv" style="--T:10s">
+          <div class="mock m3 anim rv" style="--T:12s">
 <button class="pp" type="button" aria-label="Пауза" data-l="pause"><svg class="ic i-pause"><use href="#i-pause"/></svg><svg class="ic i-play"><use href="#i-play"/></svg></button>
             <div class="w term" aria-hidden="true">
               <div class="ttabs"><div class="ttab"><svg class="ic"><use href="#i-terminal-window"/></svg><span data-i="m3_t">Встановлення Sprout Saver</span><svg class="ic x"><use href="#i-x"/></svg></div>
@@ -807,7 +807,7 @@ summary:active{transform:scale(.99);transition-duration:60ms}
               <div class="addr-row"><span class="b">Opera</span><code>opera://extensions</code><button class="cp" type="button" data-copy="opera://extensions"><svg class="ic i-copy"><use href="#i-copy"/></svg><svg class="ic i-check"><use href="#i-check"/></svg><span data-i="copy">Копіювати</span></button></div>
             </div>
           </div>
-          <div class="mock m4 anim rv" style="--T:9s">
+          <div class="mock m4 anim rv" style="--T:10.8s">
 <button class="pp" type="button" aria-label="Пауза" data-l="pause"><svg class="ic i-pause"><use href="#i-pause"/></svg><svg class="ic i-play"><use href="#i-play"/></svg></button>
             <div class="w cw" aria-hidden="true">
               <div class="ctabs"><div class="ctab"><svg class="ic"><use href="#i-puzzle-piece"/></svg><span data-i="m4_h">Розширення</span></div>
@@ -816,9 +816,9 @@ summary:active{transform:scale(.99);transition-duration:60ms}
               <div class="cpage">
                 <div class="ehead"><svg class="ic"><use href="#i-list"/></svg><p class="eh" data-i="m4_h">Розширення</p>
                   <div class="esearch"><svg class="ic"><use href="#i-magnifying-glass"/></svg><span data-i="m4_s">Пошук у розширеннях</span></div>
-                  <div class="devt tgt" style="--d:.36s"><span data-i="m4_dev">Режим розробника</span><span class="tg"></span><span class="cur first" style="--fx:-130px;--fy:90px"><svg><use href="#i-cursor"/></svg></span></div></div>
+                  <div class="devt tgt" style="--d:.43s"><span data-i="m4_dev">Режим розробника</span><span class="tg"></span><span class="cur first" style="--fx:-130px;--fy:90px"><svg><use href="#i-cursor"/></svg></span></div></div>
                 <div class="devwrap"><div><div class="devrow">
-                  <span class="pill tgt hot" style="--d:3.8s"><span data-i="m4_load">Завантажити розпаковане розширення</span><span class="cur" style="--fx:220px;--fy:-50px"><svg><use href="#i-cursor"/></svg></span></span>
+                  <span class="pill tgt hot" style="--d:4.56s"><span data-i="m4_load">Завантажити розпаковане розширення</span><span class="cur" style="--fx:220px;--fy:-50px"><svg><use href="#i-cursor"/></svg></span></span>
                   <span class="pill" data-i="m4_pack">Запакувати розширення</span><span class="pill" data-i="m4_upd">Оновити</span></div></div></div>
                 <div class="sk"><i></i><i></i></div>
               </div>
@@ -836,7 +836,7 @@ summary:active{transform:scale(.99);transition-duration:60ms}
             <p class="small" data-i="s5_miss">Нічого не вставилося? Скопіюйте шлях звідси:</p>
             <div class="copy1"><code>%LOCALAPPDATA%\SproutSaver\extension</code><button class="cp" type="button" data-copy="%LOCALAPPDATA%\SproutSaver\extension"><svg class="ic i-copy"><use href="#i-copy"/></svg><svg class="ic i-check"><use href="#i-check"/></svg><span data-i="copy">Копіювати</span></button></div>
           </div>
-          <div class="mock m5 anim rv" style="--T:11s">
+          <div class="mock m5 anim rv" style="--T:13.2s">
 <button class="pp" type="button" aria-label="Пауза" data-l="pause"><svg class="ic i-pause"><use href="#i-pause"/></svg><svg class="ic i-play"><use href="#i-play"/></svg></button>
             <div class="keys" aria-hidden="true"><kbd class="k1">Ctrl</kbd>+<kbd class="k1">V</kbd><svg class="ic"><use href="#i-caret-right"/></svg><kbd class="k2">Enter</kbd></div>
             <div class="w fd" aria-hidden="true">
@@ -861,7 +861,7 @@ summary:active{transform:scale(.99);transition-duration:60ms}
                 <div class="fd-list after"><div><svg class="ic"><use href="#i-folder"/></svg>_locales</div><div><svg class="ic"><use href="#i-folder"/></svg>icons</div></div>
               </div>
               <div class="fd-foot"><span data-i="m5_f">Папка:</span><div class="fin"><span class="after">extension</span></div>
-                <div class="fd-btns"><span class="wb p tgt hot" style="--d:5.5s"><span data-i="m5_ok">Вибір папки</span><span class="cur" style="--fx:-200px;--fy:-170px"><svg><use href="#i-cursor"/></svg></span></span><span class="wb" data-i="m5_no">Скасувати</span></div></div>
+                <div class="fd-btns"><span class="wb p tgt hot" style="--d:6.6s"><span data-i="m5_ok">Вибір папки</span><span class="cur" style="--fx:-200px;--fy:-170px"><svg><use href="#i-cursor"/></svg></span></span><span class="wb" data-i="m5_no">Скасувати</span></div></div>
             </div>
           </div>
         </div>
