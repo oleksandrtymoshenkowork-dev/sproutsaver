@@ -464,13 +464,18 @@ footer{margin:var(--s8) 0 0;padding:var(--s6) 0 calc(var(--s7) + env(safe-area-i
 footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:var(--s2) var(--s5)}
 footer p{margin:0}
 
-/* Фон по бокам: стрелки «скачивания» в два слоя и мягкое свечение. Неподвижный: анимация не ради украшения
-   (docs\UX-UI-правила.md, п. 4.9). Центр под текстом погашен маской, на узких экранах фона не видно */
+/* Фон по бокам: стрелки «скачивания» в два слоя и мягкое свечение. Не движется, только очень медленно «дышит» яркостью
+   (слои вразнобой, 13–23 с; просьба владельца, записано в docs\UX-UI-правила.md). Центр под текстом погашен маской, на узких экранах фона не видно */
 .bgfx{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;--fx:color-mix(in srgb,var(--accent) 15%,transparent);
   -webkit-mask-image:linear-gradient(90deg,#000,transparent calc(50% - 540px) calc(50% + 540px),#000);mask-image:linear-gradient(90deg,#000,transparent calc(50% - 540px) calc(50% + 540px),#000)}
 [data-theme=dark] .bgfx{--fx:color-mix(in srgb,var(--accent) 24%,transparent)}
 .bgfx::before{content:"";position:absolute;inset:0;opacity:.8;
   background:radial-gradient(42% 46% at 0% 28%,color-mix(in srgb,var(--accent) 14%,transparent),transparent 72%),radial-gradient(42% 46% at 100% 74%,color-mix(in srgb,var(--accent) 12%,transparent),transparent 72%)}
+.bgfx::before{animation:bg-breathe 19s ease-in-out infinite alternate}
+.bgfx .near{animation:bg-twinkle 13s ease-in-out infinite alternate}
+.bgfx .far{animation:bg-twinkle 23s ease-in-out -9s infinite alternate-reverse}
+@keyframes bg-breathe{from{opacity:.6}to{opacity:1}}
+@keyframes bg-twinkle{from{opacity:.45}to{opacity:1}}
 .bgfx i{position:absolute;inset:0;background:var(--fx);-webkit-mask:var(--tile) 0 0/var(--s) var(--s) repeat;mask:var(--tile) 0 0/var(--s) var(--s) repeat}
 .bgfx .near{--s:260px;--tile:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg transform='translate(40 30) scale(1)'%3E%3Cpath d='M12 2v14M6 10l6 6 6-6M3 21h18'/%3E%3C/g%3E%3Cg transform='translate(176 118) scale(0.7)'%3E%3Cpath d='M12 2v14M6 10l6 6 6-6M3 21h18'/%3E%3C/g%3E%3Cg transform='translate(92 186) scale(1.2)'%3E%3Cpath d='M12 2v14M6 10l6 6 6-6M3 21h18'/%3E%3C/g%3E%3Ccircle cx='214' cy='40' r='2' fill='%23000' stroke='none'/%3E%3Ccircle cx='132' cy='96' r='1.5' fill='%23000' stroke='none'/%3E%3Ccircle cx='28' cy='150' r='1.5' fill='%23000' stroke='none'/%3E%3Ccircle cx='232' cy='222' r='2' fill='%23000' stroke='none'/%3E%3C/svg%3E")}
 .bgfx .far{--s:150px;--tile:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg transform='translate(96 20) scale(0.55)'%3E%3Cpath d='M12 2v14M6 10l6 6 6-6M3 21h18'/%3E%3C/g%3E%3Cg transform='translate(20 92) scale(0.45)'%3E%3Cpath d='M12 2v14M6 10l6 6 6-6M3 21h18'/%3E%3C/g%3E%3Ccircle cx='40' cy='30' r='1.2' fill='%23000' stroke='none'/%3E%3Ccircle cx='120' cy='110' r='1.2' fill='%23000' stroke='none'/%3E%3Ccircle cx='70' cy='135' r='1' fill='%23000' stroke='none'/%3E%3C/svg%3E");opacity:.55}
