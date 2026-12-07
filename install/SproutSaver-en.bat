@@ -12,7 +12,7 @@ if errorlevel 2 (
   echo.
   echo Could not download from GitHub.
   echo Check the internet connection and run this file again.
-  echo Still not working? Send a screenshot of this window to whoever sent you the file.
+  echo Still not working? Send a screenshot of this window to the person who sent you the file.
 )
 echo.
 pause
