@@ -1,12 +1,13 @@
 // Шаги 4–5 с сайта руками, на английском: страница расширений, режим разработчика, «Load unpacked», окно выбора папки,
-// вставка пути из буфера (его туда положил установщик). Аргументы: программа браузера, папка расширения.
+// вставка пути из буфера (его туда положил установщик). Аргументы: программа браузера, папка расширения,
+// необязательно — другие клавиши для Linux через пробел (подобрать, какие работают).
 import puppeteer from "puppeteer-core";
 import { execSync } from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
-const [exe, folder] = process.argv.slice(2);
+const [exe, folder, keys] = process.argv.slice(2);
 const MAC = process.platform === "darwin";
 const out = path.resolve("out");
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -28,17 +29,16 @@ const at = await page.evaluate(() => { const b = document.querySelector("extensi
 await page.mouse.click(...at);
 await wait(4000);
 shot("folder-1");
-press('keystroke "g" using {command down, shift down}', "ctrl+l");
-await wait(1500);
-press('keystroke "v" using command down', "ctrl+v");
-await wait(1500);
-shot("folder-2");
-press("key code 36", "Return");
-await wait(2000);
-shot("folder-3");
-const names = () => page.evaluate(() => [...document.querySelector("extensions-manager").shadowRoot.querySelector("extensions-item-list").shadowRoot.querySelectorAll("extensions-item")].map((x) => x.shadowRoot.querySelector("#name").textContent.trim()));
-let list = await names();
-if (!list.length) { press("key code 36", "Return"); await wait(3000); list = await names(); }
+const names = () => page.evaluate(() => { const l = document.querySelector("extensions-manager").shadowRoot.querySelector("extensions-item-list"); return l ? [...l.shadowRoot.querySelectorAll("extensions-item")].map((x) => x.shadowRoot.querySelector("#name").textContent.trim()) : []; });
+const all = MAC ? ['keystroke "g" using {command down, shift down}', 'keystroke "v" using command down', "key code 36", "key code 36"]
+  : (keys || "ctrl+l ctrl+v Return Return").split(" ");
+let list = [];
+for (const [i, k] of all.entries()) {
+  press(k, k);
+  await wait(1500);
+  if (i === 1 || i === 2) shot("folder-" + (i + 1));
+  if ((list = await names()).length) { console.log("       хватило нажатий:", all.slice(0, i + 1).join(", ")); break; }
+}
 shot("folder-4");
 console.log((list.includes("Sprout Saver") ? "ок     " : "ОШИБКА ") + "расширение подключено руками через окно выбора папки: " + JSON.stringify(list), "| путь:", folder);
 await browser.close();

@@ -52,3 +52,24 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: pwsh -NoProfile -File cloud/openpage.ps1
+  # Какими клавишами вставить путь в окно выбора папки на Linux
+  folder:
+    if: contains(github.event.head_commit.message, '[folder]')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          sudo apt-get update >/dev/null; sudo apt-get install -y --no-install-recommends xvfb openbox imagemagick xclip xdotool >/dev/null 2>&1
+          export DISPLAY=:99; Xvfb :99 -screen 0 1400x900x24 >/dev/null 2>&1 & sleep 2
+          export DISPLAY=:99; openbox >/dev/null 2>&1 &
+          D=$HOME/.local/share/SproutSaver; mkdir -p $D out all; unzip -q release/SproutSaver.zip -d /tmp/z; cp -r /tmp/z/*/files/extension $D/
+          npm init -y >/dev/null; npm i puppeteer-core >/dev/null 2>&1; cp cloud/unpacked.mjs .
+          n=0; for keys in "ctrl+l ctrl+v Return Return Return" "alt+Home ctrl+l ctrl+v Return Return" "ctrl+l ctrl+v Delete Return Return" "slash ctrl+a ctrl+v Return Return" "ctrl+l ctrl+v Tab Return Return"; do
+            n=$((n+1)); echo "== $keys"; printf %s "$D/extension" | xclip -selection clipboard
+            timeout 60 node unpacked.mjs /usr/bin/google-chrome "$D/extension" "$keys"; for f in out/*.png; do mv $f all/$n-$(basename $f); done; pkill chrome; sleep 1
+          done
+      - uses: actions/upload-artifact@v7
+        with:
+          name: folder
+          path: all
