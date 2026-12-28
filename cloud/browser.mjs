@@ -1,6 +1,7 @@
 // Проверка в настоящем браузере на macOS и Linux (запускает test.yml на GitHub): расширение из установки, кнопка на видео,
 // звук, пауза и отмена, «Показать в папке», закрытие браузера посреди загрузки. Снимки экрана — в папке out.
-// Аргументы: программа браузера, папка его обычного профиля (туда установщик записал помощника), папка установки.
+// Аргументы: программа браузера, папка его обычного профиля (туда установщик записал помощника), папка установки,
+// deny — на Mac отказать в доступе к «Загрузкам» и проверить, что файл попал в «Фильмы».
 import puppeteer from "puppeteer-core";
 import { execFileSync, execSync } from "node:child_process";
 import fs from "node:fs";
@@ -8,7 +9,7 @@ import http from "node:http";
 import os from "node:os";
 import path from "node:path";
 
-const [exe, normal, root] = process.argv.slice(2);
+const [exe, normal, root, deny] = process.argv.slice(2);
 const MAC = process.platform === "darwin";
 const out = path.resolve("out");
 const ID = "bcidiahbaobcegpipddiaclahocmafgp";
@@ -88,7 +89,17 @@ if (MAC) {
   const asked = await until(() => { const t = osa("get value of every static text of window 1"); return !t.startsWith("ERR") && t; }, 12000, 1000);
   shot("permission");
   console.log("       запрос macOS:", asked, "| кнопки:", osa("get name of every button of window 1"));
-  if (asked) for (const b of ["Allow", "OK"]) if (!osa(`click button "${b}" of window 1`).startsWith("ERR")) break;
+  if (asked) for (const b of deny ? ["Don’t Allow", "Don\\u0027t Allow"] : ["Allow", "OK"]) if (!osa(`click button "${b}" of window 1`).startsWith("ERR")) break;
+  await wait(500);
+  shot("permission-after");
+}
+if (deny) {
+  const d = await reached("/one", (x) => ["done", "error"].includes(x.status));
+  check(d && d.status === "done" && String(d.file).includes("/Movies/Sprout Saver/") && fs.existsSync(d.file), "доступ запрещён — файл в «Фильмах»: " + JSON.stringify(d));
+  if (d && d.id) { await ask({ reveal: d.id }); await wait(2000); shot("reveal-movies"); }
+  await browser.close();
+  console.log(fs.readFileSync(path.join(root, "host", "log.txt"), "utf8").slice(-900));
+  process.exit(failures ? 1 : 0);
 }
 let s = await reached("/one", (x) => ["done", "error"].includes(x.status));
 check(s && s.status === "done" && fs.statSync(s.file).size > data.length * 0.9, "кнопка «Скачать» на видео: " + JSON.stringify(s));

@@ -44,6 +44,12 @@ for B in chrome edge; do
   echo "-- $B"; limit 280 node browser.mjs "$E" "$N" "$S"; ok $? "$B"
   for f in out/*.png; do mv "$f" "$O/$B-$(basename "$f")"; done
 done
+if [ "$(uname -s)" = Darwin ]; then
+  tccutil reset SystemPolicyDownloadsFolder; rm -f "$HOME"/Downloads/{one,Урок}*
+  echo "-- chrome, доступ к «Загрузкам» запрещён"; limit 90 node browser.mjs "$CHROME" "$CP" "$S" deny; ok $? "доступ запрещён"
+  for f in out/*.png; do mv "$f" "$O/deny-$(basename "$f")"; done
+  tccutil reset SystemPolicyDownloadsFolder
+fi
 cd ..
 
 "$C" https://www.w3schools.com/html/mov_bbb.mp4 --to v >2.log 2>&1 && [ -s "v/mov_bbb [mov_bbb].mp4" ]; ok $? "видео из терминала"
