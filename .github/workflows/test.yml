@@ -73,3 +73,24 @@ jobs:
         with:
           name: folder
           path: all
+  # Скачанный файл на Mac: предупреждение macOS и настоящие надписи её окон
+  gatekeeper:
+    if: contains(github.event.head_commit.message, '[gatekeeper]')
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-15, macos-26, xcode-27]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v7
+      - run: python3 cloud/strings.py
+        if: matrix.runner == 'macos-26'
+        timeout-minutes: 2
+      - run: bash cloud/gatekeeper.sh
+        timeout-minutes: 3
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: gatekeeper-${{ matrix.runner }}
+          path: out
