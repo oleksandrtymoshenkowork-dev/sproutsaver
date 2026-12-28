@@ -11,7 +11,7 @@
 <meta property="og:url" content="https://oleksandrtymoshenkowork-dev.github.io/sproutsaver/">
 <meta property="og:locale" content="uk_UA">
 <meta property="og:title" content="Sprout Saver: завантаження відео й музики">
-<meta property="og:description" content="Кнопка «Завантажити» прямо на відео з YouTube, Instagram, TikTok і онлайн-курсів. Музика в MP3. Безкоштовно, для Windows.">
+<meta property="og:description" content="Кнопка «Завантажити» прямо на відео з YouTube, Instagram, TikTok і онлайн-курсів. Музика в MP3. Безкоштовно, для Windows, macOS і Linux.">
 <meta property="og:image" content="https://oleksandrtymoshenkowork-dev.github.io/sproutsaver/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -20,18 +20,24 @@
 <meta name="theme-color" id="tc" content="#f7f7f8">
 <link rel="icon" href="icon.png">
 <!-- Сайт Sprout Saver: одна страница, три языка. Украинский текст в разметке, русский и английский в T внизу.
-     Картинки окон нарисованы как в Windows 11 и Chrome; их надписи взяты из настоящих файлов Windows и Chrome
-     (uk-UA, ru-RU, en-US). Значки: Phosphor Icons (MIT), встроены спрайтом.
+     Картинки окон нарисованы как в Windows 11, macOS, GNOME и Chrome; их надписи взяты из настоящих файлов этих систем
+     (uk-UA, ru-RU, en-US). Система (data-os) определяется сама, кнопки Windows, macOS, Linux её меняют; отличия в тексте —
+     строки с окончанием _mac, _linux или _unix, отличия в разметке — классы o-win, o-mac, o-linux, o-unix. Значки: Phosphor Icons (MIT), встроены спрайтом.
      Исходник: site\index.html в закрытом репозитории; tools\publish.py кладёт его в открытый репозиторий sproutsaver. -->
 <script>
-// До отрисовки: тема (выбранная раньше или как в системе), «не Windows» (телефон, Mac) и «скрипты работают»
+// До отрисовки: тема (выбранная раньше или как в системе), система (?os= в ссылке или по браузеру), «не компьютер» и «скрипты работают»
 (function () {
   var d = document.documentElement, t = null;
   try { t = localStorage.getItem("theme"); } catch (e) {}
   d.dataset.theme = t || (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark"); // непонятно — тёмная
   document.getElementById("tc").content = d.dataset.theme === "dark" ? "#131318" : "#f7f7f8";
   d.classList.add("js");
-  if (!/Windows NT/.test(navigator.userAgent)) d.classList.add("no-win");
+  var u = navigator.userAgent, os = /Windows NT/.test(u) ? "win"
+    : /Macintosh/.test(u) && !(navigator.maxTouchPoints > 1) ? "mac"   // iPad называет себя Macintosh
+    : /Linux/.test(u) && !/Android|CrOS/.test(u) ? "linux" : "";
+  if (!os) d.classList.add("no-pc");
+  var asked = (/[?&]os=(win|mac|linux)\b/.exec(location.search) || [])[1];
+  d.dataset.os = asked || os || "win";
 })();
 </script>
 <style>
@@ -143,10 +149,21 @@ h1{margin:0 0 var(--s4);font:500 var(--t-h2)/var(--lh-h2) var(--display);letter-
 .next .ic{margin-top:var(--s1);color:var(--accent-text)}
 .next.show{display:flex;animation:pop var(--mid) var(--ease-out)}
 @keyframes pop{from{opacity:0;transform:translateY(-8px)}}
-.nowin-only,.pc{display:none}
-.no-win .win-only{display:none!important}
-.no-win .nowin-only{display:flex}
-.no-win .pc{display:block}
+.nopc-only,.pc{display:none}
+.no-pc .pc-only{display:none!important}
+.no-pc .nopc-only{display:flex}
+.no-pc .pc{display:block}
+/* Windows, macOS или Linux: переключатель и то, что видно только в одной системе */
+.oses{display:inline-flex;margin:0 0 var(--s4);border:1px solid var(--ctl);border-radius:var(--r);background:var(--surface);overflow:hidden}
+.oses button{display:inline-flex;align-items:center;gap:var(--s2);min-height:40px;padding:0 var(--s4);border:0;background:none;color:var(--muted);
+  font:600 var(--t-s)/1 var(--font);cursor:pointer}
+.oses button .ic{font-size:18px}
+.oses button+button{border-left:1px solid var(--line)}
+.oses button:hover{background:var(--sunk);color:var(--ink)}
+.oses button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.sec .oses{margin:var(--s5) 0 0}
+@media (max-width:359px){.oses button{padding:0 var(--s3)}.oses button .ic{display:none}}
+[data-os=win] :is(.o-mac,.o-linux,.o-unix),[data-os=mac] :is(.o-win,.o-linux),[data-os=linux] :is(.o-win,.o-mac){display:none!important}
 .pc{max-width:32em;margin:0 0 var(--s5);padding:var(--s4) var(--s5);border:1px solid var(--line);border-radius:var(--r-xl);background:var(--surface)}
 .pc-h{display:flex;align-items:center;gap:var(--s3);margin:0 0 var(--s2);font-weight:600}
 .pc-h .ic{font-size:24px;color:var(--accent-text)}
@@ -356,7 +373,7 @@ section{scroll-margin-top:var(--head)}
 .fd-btns{grid-column:1/-1;display:flex;justify-content:flex-end;gap:var(--s2)}
 .wb{display:grid;place-items:center;min-width:96px;height:32px;padding:0 var(--s3);border:1px solid var(--w-ctl-line);border-radius:var(--r-s);background:var(--w-ctl);white-space:nowrap}
 .wb.p{border-color:var(--w-accent);background:var(--w-accent);color:var(--w-accent-ink)}
-.keys{display:flex;align-items:center;gap:var(--s2);margin:0 0 var(--s3);color:var(--muted);font-size:var(--t-s)}
+.keys{display:flex;flex-wrap:wrap;align-items:center;gap:var(--s2);margin:0 0 var(--s3);color:var(--muted);font-size:var(--t-s)}
 /* Карточка расширения и меню с булавкой */
 .cards6{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--s4);max-width:520px}
 .xcard{padding:var(--s4);border-radius:var(--r-l);background:var(--c-card);color:var(--c-ink);box-shadow:var(--w-shadow)}
@@ -373,6 +390,36 @@ section{scroll-margin-top:var(--head)}
 .pinmenu div{display:flex;align-items:center;gap:var(--s3);padding:var(--s1) var(--s4)}
 .pinmenu img{width:16px;height:16px}
 .pinmenu .pin{display:grid;place-items:center;width:28px;height:28px;margin-left:auto;border-radius:50%;color:var(--c-sub);font-size:16px}
+/* окна macOS и GNOME: отличия от Windows — цветные кнопки слева, другие рамки */
+[data-os=mac] :is(.ctabs,.ttabs) .cap,[data-os=mac] :is(.ttab .x,.tplus),[data-os=linux] .tplus{display:none}
+[data-os=mac] :is(.ctabs,.ttabs)::before,.mset::before{content:"";flex:none;align-self:center;width:52px;height:12px;margin:0 var(--s3) 0 var(--s1);
+  background:radial-gradient(circle at 6px 6px,#ff5f57 5.5px,transparent 6px),radial-gradient(circle at 26px 6px,#febc2e 5.5px,transparent 6px),radial-gradient(circle at 46px 6px,#28c840 5.5px,transparent 6px)}
+:is([data-os=mac],[data-os=linux]) .m1 :is(.warnrow,.pp){display:none}
+:is([data-os=mac],[data-os=linux]) .m1 .okrow{opacity:1;animation:none}
+.mw{align-items:center;justify-items:center;min-height:272px}
+.mw .wb{border-radius:6px}
+.gk{align-items:center;gap:var(--s2);width:min(272px,100%);padding:var(--s4);border-radius:var(--r-xl);background:var(--w-bg);color:var(--w-ink);text-align:center;box-shadow:var(--w-shadow)}
+.gk>.ic{font-size:40px;color:#e8a92b}
+.gk p{margin:0 0 var(--s1)}
+.gk .gk-h{font-weight:700}
+.gk .wb{width:100%}
+.mset{width:100%;padding:var(--s3) var(--s4) var(--s5);border-radius:var(--r-l);background:var(--w-bg);color:var(--w-ink);box-shadow:var(--w-shadow)}
+.mset::before{align-self:flex-start;margin:0 0 var(--s4)}
+.mset p{margin:0 0 var(--s3)}
+.mset-h{font-weight:600;font-size:var(--t-s)}
+.mset-s{color:var(--w-sub);font-weight:600}
+.mset-r{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:var(--s3);padding:var(--s3);border-radius:var(--r);background:var(--w-surface);box-shadow:0 0 0 1px var(--w-line)}
+.mset-r>span:first-child{flex:1 1 200px}
+.fm{max-width:520px}
+.fm-b{position:relative;min-height:216px;padding:var(--s3);background:var(--w-surface)}
+.fm-f{display:flex;align-items:center;gap:var(--s2);padding:var(--s2);border-radius:var(--r);background:var(--w-sel)}
+.fm-f .ic:first-child{font-size:20px;color:var(--w-sub)}
+.fm-m{position:absolute;left:22%;top:44px;display:grid;min-width:200px;padding:var(--s1);border-radius:var(--r-l);background:var(--w-ctl);box-shadow:var(--w-shadow)}
+.fm-m>span{padding:var(--s2) var(--s3);border-radius:var(--r-s)}
+.fm-m .hot{background:var(--w-sel)}
+.o-linux .fd-side div{overflow:visible}
+.play.m5 .k0{animation:m5k0 var(--T) infinite both}
+@keyframes m5k0{0%,16%,25%,100%{background:var(--surface);color:var(--ink);border-color:var(--ctl);transform:none}17%,24%{background:var(--accent);color:var(--on-accent);border-color:var(--accent);transform:translateY(1px)}}
 
 /* ---- анимации окон-примеров (идут, только пока окно видно: класс .play; у каждого есть пауза) ---- */
 .play.demo .dlb{animation:tgt var(--T) 0s infinite both,h-btn var(--T) infinite both}
@@ -461,13 +508,16 @@ section{scroll-margin-top:var(--head)}
 .fix .ic{font-size:24px;color:var(--accent-text)}
 .req{margin:var(--s5) 0 0;color:var(--muted);font-size:var(--t-s);line-height:var(--lh-s)}
 .faq{border-top:1px solid var(--line)}
-details{border-bottom:1px solid var(--line)}
+details{border-bottom:1px solid var(--line);scroll-margin-top:var(--head)}
 summary{display:flex;align-items:center;gap:var(--s4);min-height:56px;padding:var(--s3) 0;font-weight:600;list-style:none;cursor:pointer}
 summary::-webkit-details-marker{display:none}
 summary:hover{color:var(--accent-text)}
 summary .ic{margin-left:auto;font-size:20px;color:var(--faint);transition:transform var(--mid) var(--ease-out)}
 details[open] summary .ic{transform:rotate(45deg)}
 .ans{max-width:38em;padding:0 var(--s7) var(--s5) 0;color:var(--muted)}
+.ans p{margin:0 0 var(--s3)}
+.ans .copy1{margin:0 0 var(--s4)}
+.ans p:last-child{margin:0}
 
 footer{margin:var(--s8) 0 0;padding:var(--s6) 0 calc(var(--s7) + env(safe-area-inset-bottom));border-top:1px solid var(--line);color:var(--muted);font-size:var(--t-s);line-height:var(--lh-s)}
 footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:var(--s2) var(--s5)}
@@ -491,7 +541,7 @@ footer p{margin:0}
 .bgfx .far{--s:150px;--tile:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='150' height='150' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cg transform='translate(96 20) scale(0.55)'%3E%3Cpath d='M12 2v14M6 10l6 6 6-6M3 21h18'/%3E%3C/g%3E%3Cg transform='translate(20 92) scale(0.45)'%3E%3Cpath d='M12 2v14M6 10l6 6 6-6M3 21h18'/%3E%3C/g%3E%3Ccircle cx='40' cy='30' r='1.2' fill='%23000' stroke='none'/%3E%3Ccircle cx='120' cy='110' r='1.2' fill='%23000' stroke='none'/%3E%3Ccircle cx='70' cy='135' r='1' fill='%23000' stroke='none'/%3E%3C/svg%3E");opacity:.55}
 
 /* Отклик на всё нажимаемое: при наведении чуть приподнимается, при нажатии «вдавливается» (быстро, 60 мс) */
-.btn,.link,.icon-btn,.langs button,.cp,.pp,.nav a,summary{transition:background-color var(--fast),border-color var(--fast),color var(--fast),
+.btn,.link,.icon-btn,.langs button,.oses button,.cp,.pp,.nav a,summary{transition:background-color var(--fast),border-color var(--fast),color var(--fast),
   box-shadow var(--mid) var(--ease-out),transform var(--mid) var(--ease-out)}
 a{transition:color var(--fast),text-decoration-color var(--fast)}
 a:hover{text-decoration-thickness:2px}
@@ -525,6 +575,7 @@ summary:active{transform:scale(.99);transition-duration:60ms}
 @media (pointer:coarse){
   .icon-btn,.pp{width:44px;height:44px}
   .langs button{min-width:44px;height:42px}
+  .oses button{min-height:44px}
   .nav a,.cp{min-height:44px}
 }
 /* ---- очень узкий экран (320): в шапке только значок, название — для экранного диктора ---- */
@@ -573,7 +624,7 @@ summary:active{transform:scale(.99);transition-duration:60ms}
   .step-in{grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:var(--s6) var(--s8);align-items:start}
   .two{grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:var(--s7) var(--s8);align-items:start}
   .two-head{position:sticky;top:var(--s9)}
-  .ssw,.fd,.cards6,.pinmenu{margin-left:auto}
+  .ssw,.fd,.fm,.cards6,.pinmenu{margin-left:auto}
   .keys{justify-content:flex-end}
   .totop{right:max(var(--s5),env(safe-area-inset-right));bottom:calc(var(--s5) + env(safe-area-inset-bottom))}
 }
@@ -600,6 +651,9 @@ summary:active{transform:scale(.99);transition-duration:60ms}
 <symbol id="i-moon" viewBox="0 0 256 256"><path d="M233.54,142.23a8,8,0,0,0-8-2,88.08,88.08,0,0,1-109.8-109.8,8,8,0,0,0-10-10,104.84,104.84,0,0,0-52.91,37A104,104,0,0,0,136,224a103.09,103.09,0,0,0,62.52-20.88,104.84,104.84,0,0,0,37-52.91A8,8,0,0,0,233.54,142.23ZM188.9,190.34A88,88,0,0,1,65.66,67.11a89,89,0,0,1,31.4-26A106,106,0,0,0,96,56,104.11,104.11,0,0,0,200,160a106,106,0,0,0,14.92-1.06A89,89,0,0,1,188.9,190.34Z"/></symbol>
 <symbol id="i-sun" viewBox="0 0 256 256"><path d="M120,40V16a8,8,0,0,1,16,0V40a8,8,0,0,1-16,0Zm72,88a64,64,0,1,1-64-64A64.07,64.07,0,0,1,192,128Zm-16,0a48,48,0,1,0-48,48A48.05,48.05,0,0,0,176,128ZM58.34,69.66A8,8,0,0,0,69.66,58.34l-16-16A8,8,0,0,0,42.34,53.66Zm0,116.68-16,16a8,8,0,0,0,11.32,11.32l16-16a8,8,0,0,0-11.32-11.32ZM192,72a8,8,0,0,0,5.66-2.34l16-16a8,8,0,0,0-11.32-11.32l-16,16A8,8,0,0,0,192,72Zm5.66,114.34a8,8,0,0,0-11.32,11.32l16,16a8,8,0,0,0,11.32-11.32ZM48,128a8,8,0,0,0-8-8H16a8,8,0,0,0,0,16H40A8,8,0,0,0,48,128Zm80,80a8,8,0,0,0-8,8v24a8,8,0,0,0,16,0V216A8,8,0,0,0,128,208Zm112-88H216a8,8,0,0,0,0,16h24a8,8,0,0,0,0-16Z"/></symbol>
 <symbol id="i-desktop" viewBox="0 0 256 256"><path d="M208,40H48A24,24,0,0,0,24,64V176a24,24,0,0,0,24,24h72v16H96a8,8,0,0,0,0,16h64a8,8,0,0,0,0-16H136V200h72a24,24,0,0,0,24-24V64A24,24,0,0,0,208,40ZM48,56H208a8,8,0,0,1,8,8v80H40V64A8,8,0,0,1,48,56ZM208,184H48a8,8,0,0,1-8-8V160H216v16A8,8,0,0,1,208,184Z"/></symbol>
+<symbol id="i-windows-logo" viewBox="0 0 256 256"><path d="M208,136H128a8,8,0,0,0-8,8v57.45a8,8,0,0,0,6.57,7.88l80,14.54A7.61,7.61,0,0,0,208,224a8,8,0,0,0,8-8V144A8,8,0,0,0,208,136Zm-8,70.41-64-11.63V152h64ZM96,136H32a8,8,0,0,0-8,8v40a8,8,0,0,0,6.57,7.87l64,11.64a8.54,8.54,0,0,0,1.43.13,8,8,0,0,0,8-8V144A8,8,0,0,0,96,136Zm-8,50.05-48-8.73V152H88ZM213.13,33.86a8,8,0,0,0-6.56-1.73l-80,14.55A8,8,0,0,0,120,54.55V112a8,8,0,0,0,8,8h80a8,8,0,0,0,8-8V40A8,8,0,0,0,213.13,33.86ZM200,104H136V61.22l64-11.63ZM101.13,54.22a8,8,0,0,0-6.56-1.73l-64,11.64A8,8,0,0,0,24,72v40a8,8,0,0,0,8,8H96a8,8,0,0,0,8-8V60.36A8,8,0,0,0,101.13,54.22ZM88,104H40V78.68L88,70Z"/></symbol>
+<symbol id="i-apple-logo" viewBox="0 0 256 256"><path d="M223.3,169.59a8.07,8.07,0,0,0-2.8-3.4C203.53,154.53,200,134.64,200,120c0-17.67,13.47-33.06,21.5-40.67a8,8,0,0,0,0-11.62C208.82,55.74,187.82,48,168,48a72.2,72.2,0,0,0-40,12.13,71.56,71.56,0,0,0-90.71,9.09A74.63,74.63,0,0,0,16,123.4a127.06,127.06,0,0,0,40.14,89.73A39.8,39.8,0,0,0,83.59,224h87.68a39.84,39.84,0,0,0,29.12-12.57,125,125,0,0,0,17.82-24.6C225.23,174,224.33,172,223.3,169.59Zm-34.63,30.94a23.76,23.76,0,0,1-17.4,7.47H83.59a23.82,23.82,0,0,1-16.44-6.51A111.14,111.14,0,0,1,32,123,58.5,58.5,0,0,1,48.65,80.47,54.81,54.81,0,0,1,88,64h.78A55.45,55.45,0,0,1,123,76.28a8,8,0,0,0,10,0A55.44,55.44,0,0,1,168,64a70.64,70.64,0,0,1,36,10.35c-13,14.52-20,30.47-20,45.65,0,23.77,7.64,42.73,22.18,55.3A105.82,105.82,0,0,1,188.67,200.53ZM128.23,30A40,40,0,0,1,167,0h1a8,8,0,0,1,0,16h-1a24,24,0,0,0-23.24,18,8,8,0,1,1-15.5-4Z"/></symbol>
+<symbol id="i-linux-logo" viewBox="0 0 256 256"><path d="M229,214.25A8,8,0,0,1,217.76,213C216.39,211.27,184,169.86,184,88A56,56,0,0,0,72,88c0,81.86-32.37,123.27-33.75,125a8,8,0,0,1-12.51-10c.15-.2,7.69-9.9,15.13-28.74C47.77,156.8,56,127.64,56,88a72,72,0,0,1,144,0c0,39.64,8.23,68.8,15.13,86.28,7.48,18.94,15.06,28.64,15.14,28.74A8,8,0,0,1,229,214.25ZM100,88a12,12,0,1,0,12,12A12,12,0,0,0,100,88Zm68,12a12,12,0,1,0-12,12A12,12,0,0,0,168,100ZM99.58,128.84a8,8,0,0,0-7.15,14.31l32,16a7.94,7.94,0,0,0,7.15,0l32-16a8,8,0,0,0-7.16-14.31L128,143.05ZM128,176a54.07,54.07,0,0,0-47,28.11,8,8,0,1,0,14,7.78,37.35,37.35,0,0,1,66,0,8,8,0,0,0,14-7.78A54.07,54.07,0,0,0,128,176Z"/></symbol>
 <symbol id="i-share-network" viewBox="0 0 256 256"><path d="M176,160a39.89,39.89,0,0,0-28.62,12.09l-46.1-29.63a39.8,39.8,0,0,0,0-28.92l46.1-29.63a40,40,0,1,0-8.66-13.45l-46.1,29.63a40,40,0,1,0,0,55.82l46.1,29.63A40,40,0,1,0,176,160Zm0-128a24,24,0,1,1-24,24A24,24,0,0,1,176,32ZM64,152a24,24,0,1,1,24-24A24,24,0,0,1,64,152Zm112,72a24,24,0,1,1,24-24A24,24,0,0,1,176,224Z"/></symbol>
 <symbol id="i-copy" viewBox="0 0 256 256"><path d="M216,32H88a8,8,0,0,0-8,8V80H40a8,8,0,0,0-8,8V216a8,8,0,0,0,8,8H168a8,8,0,0,0,8-8V176h40a8,8,0,0,0,8-8V40A8,8,0,0,0,216,32ZM160,208H48V96H160Zm48-48H176V88a8,8,0,0,0-8-8H96V48H208Z"/></symbol>
 <symbol id="i-check" viewBox="0 0 256 256"><path d="M229.66,77.66l-128,128a8,8,0,0,1-11.32,0l-56-56a8,8,0,0,1,11.32-11.32L96,188.69,218.34,66.34a8,8,0,0,1,11.32,11.32Z"/></symbol>
@@ -659,12 +713,13 @@ summary:active{transform:scale(.99);transition-duration:60ms}
       <p class="lead" data-i="hero_p">Кнопка «Завантажити» з’являється прямо на відео: YouTube, Instagram, TikTok, онлайн-курси. Музику можна зберегти в MP3.</p>
       <div class="pc">
         <p class="pc-h"><svg class="ic"><use href="#i-desktop"/></svg><span data-i="pc_h">Встановлюється на комп’ютер</span></p>
-        <p data-i="pc_p">Sprout Saver працює в браузері на комп’ютері з Windows 10 або 11. Відкрийте цю сторінку на комп’ютері, і встановлення займе близько 5 хвилин.</p>
+        <p data-i="pc_p">Sprout Saver працює в браузері на комп’ютері з Windows, macOS або Linux. Відкрийте цю сторінку на комп’ютері, і встановлення займе близько 5 хвилин.</p>
         <button class="btn share" type="button"><svg class="ic"><use href="#i-share-network"/></svg><span data-i="pc_share">Надіслати посилання собі</span></button>
         <span class="url"></span>
       </div>
+      <div class="oses pc-only" role="group" aria-label="Операційна система" data-l="os_l"><button type="button" data-os-set="win"><svg class="ic"><use href="#i-windows-logo"/></svg>Windows</button><button type="button" data-os-set="mac"><svg class="ic"><use href="#i-apple-logo"/></svg>macOS</button><button type="button" data-os-set="linux"><svg class="ic"><use href="#i-linux-logo"/></svg>Linux</button></div>
       <div class="actions">
-        <a class="btn dl win-only" href="install/SproutSaver-uk.bat" download="Встановити Sprout Saver.bat">
+        <a class="btn dl pc-only" href="install/SproutSaver-uk.bat" download="Встановити Sprout Saver.bat">
           <svg class="ic"><use href="#i-download-simple"/></svg>
           <span><span data-i="cta">Завантажити інсталятор</span><small data-i="cta_sub">Windows 10 і 11, безкоштовно</small></span>
         </a>
@@ -695,6 +750,7 @@ summary:active{transform:scale(.99);transition-duration:60ms}
   <div class="wrap">
     <h2 class="sec-h rv" data-i="steps_h">Встановлення за 5 кроків</h2>
     <p class="sec-p rv" data-i="steps_p">Найскладніше інсталятор робить сам. Курсор на картинках показує, куди натиснути. На картинках Windows 11 і Google Chrome.</p>
+    <div class="oses rv" role="group" aria-label="Операційна система" data-l="os_l"><button type="button" data-os-set="win"><svg class="ic"><use href="#i-windows-logo"/></svg>Windows</button><button type="button" data-os-set="mac"><svg class="ic"><use href="#i-apple-logo"/></svg>macOS</button><button type="button" data-os-set="linux"><svg class="ic"><use href="#i-linux-logo"/></svg>Linux</button></div>
 
     <ol class="steps">
       <li class="step" id="s1">
@@ -704,8 +760,8 @@ summary:active{transform:scale(.99);transition-duration:60ms}
             <h3 data-i="s1_h">Завантажте інсталятор</h3>
             <p data-i="s1_p">Натисніть кнопку нижче. Якщо Chrome попередить, що файл може бути небезпечним, натисніть <span class="ui">Зберегти</span>. Браузери так попереджають про будь-які програми з інтернету.</p>
             <p class="small" data-i="s1_s">Немає кнопки «Зберегти»? Натисніть на попередження і виберіть «Завантажити підозрілий файл». В Edge кнопка «Зберегти» схована в меню «…» біля файлу.</p>
-            <a class="btn dl win-only" href="install/SproutSaver-uk.bat" download="Встановити Sprout Saver.bat"><svg class="ic"><use href="#i-download-simple"/></svg><span data-i="cta">Завантажити інсталятор</span></a>
-            <p class="pc-step nowin-only"><svg class="ic"><use href="#i-desktop"/></svg><span data-i="pc_step">Завантажити інсталятор можна на комп’ютері з Windows.</span></p>
+            <a class="btn dl pc-only" href="install/SproutSaver-uk.bat" download="Встановити Sprout Saver.bat"><svg class="ic"><use href="#i-download-simple"/></svg><span data-i="cta">Завантажити інсталятор</span></a>
+            <p class="pc-step nopc-only"><svg class="ic"><use href="#i-desktop"/></svg><span data-i="pc_step">Завантажити інсталятор можна на комп’ютері.</span></p>
             <p class="next" role="status"><svg class="ic"><use href="#i-info"/></svg><span data-i="next">Файл завантажується. Далі відкрийте його: крок 2 нижче.</span></p>
           </div>
           <div class="mock m1 anim rv" style="--T:8.4s">
@@ -747,7 +803,34 @@ summary:active{transform:scale(.99);transition-duration:60ms}
             <p data-i="s2_p">Натисніть на файл у списку завантажень браузера або двічі клацніть його в папці «Завантаження». Якщо з’явиться синє вікно, натисніть <span class="ui">Докладніше</span>, а потім <span class="ui">Усе одно запустити</span>.</p>
             <p class="small" data-i="s2_s">Windows показує це вікно для кожної нової програми з інтернету. Це не означає, що файл заражений.</p>
           </div>
-          <div class="mock m2 anim rv" style="--T:10.8s">
+          <div class="mock m2 anim rv o-mac" style="--T:10.8s">
+<button class="pp" type="button" aria-label="Пауза" data-l="pause"><svg class="ic i-pause"><use href="#i-pause"/></svg><svg class="ic i-play"><use href="#i-play"/></svg></button>
+            <div class="ss-sw mw" aria-hidden="true">
+              <div class="ss-a gk"><svg class="ic"><use href="#i-warning"/></svg>
+                <p class="gk-h" data-i="g_h">«Встановити Sprout Saver.command» не відкрито</p>
+                <p data-i="g_p">Apple не може підтвердити, що «Встановити Sprout Saver.command» не містить зловмисного програмного забезпечення, яке здатне завдати шкоди вашому Mac і вашій приватності.</p>
+                <span class="wb p" data-i="g_trash">Перемістити в Смітник</span>
+                <span class="wb tgt" style="--d:.24s"><span data-i="g_done">Готово</span><span class="cur first" style="--fx:110px;--fy:60px"><svg><use href="#i-cursor"/></svg></span></span>
+              </div>
+              <div class="ss-b2 mset">
+                <p class="mset-h" data-i="g_set">Приватність і безпека</p>
+                <p class="mset-s" data-i="g_sec">Безпека</p>
+                <div class="mset-r"><span data-i="g_row">«Встановити Sprout Saver.command» заблоковано з метою захисту вашого Mac.</span>
+                  <span class="wb tgt hot" style="--d:4.8s"><span data-i="g_open">Все одно відкрити</span><span class="cur" style="--fx:-150px;--fy:-50px"><svg><use href="#i-cursor"/></svg></span></span></div>
+              </div>
+            </div>
+          </div>
+          <div class="mock m2 anim rv o-linux" style="--T:10.8s">
+<button class="pp" type="button" aria-label="Пауза" data-l="pause"><svg class="ic i-pause"><use href="#i-pause"/></svg><svg class="ic i-play"><use href="#i-play"/></svg></button>
+            <div class="w fm" aria-hidden="true">
+              <div class="fd-t"><b data-i="m5_dl">Завантаження</b><div class="cap"><span><svg class="ic"><use href="#i-x"/></svg></span></div></div>
+              <div class="fm-b">
+                <div class="fm-f"><svg class="ic"><use href="#i-file-text"/></svg><span class="tgt" style="--d:.24s"><span data-i="l_file">Встановити Sprout Saver.sh</span><span class="cur first" style="--fx:120px;--fy:80px"><svg><use href="#i-cursor"/></svg></span></span></div>
+                <div class="fm-m ss-b2"><span data-i="l_open">Відкрити</span><span data-i="l_with">Відкрити у програмі…</span><span class="tgt hot" style="--d:4.8s"><span data-i="l_run">Запустити як програму</span><span class="cur" style="--fx:-60px;--fy:-70px"><svg><use href="#i-cursor"/></svg></span></span><span data-i="l_prop">Властивості</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="mock m2 anim rv o-win" style="--T:10.8s">
 <button class="pp" type="button" aria-label="Пауза" data-l="pause"><svg class="ic i-pause"><use href="#i-pause"/></svg><svg class="ic i-play"><use href="#i-play"/></svg></button>
             <div class="ssw" aria-hidden="true">
               <div class="ss-t cap"><span><svg class="ic"><use href="#i-x"/></svg></span></div>
@@ -776,7 +859,7 @@ summary:active{transform:scale(.99);transition-duration:60ms}
         <div class="step-in">
           <div class="rv">
             <h3 data-i="s3_h">Зачекайте від 3 до 10 хвилин</h3>
-            <p data-i="s3_p">Відкриється чорне вікно. Нічого не натискайте: воно саме завантажить і налаштує все потрібне, це близько 300 МБ. Коли з’явиться зелене «Готово!», браузер сам відкриє сторінку розширень.</p>
+            <p data-i="s3_p">Відкриється чорне вікно. Нічого не натискайте: воно саме завантажить і налаштує все потрібне, це близько 300 МБ. Коли з’явиться зелене «Готово!», браузер відкриє цю сторінку на кроці 4.</p>
             <p class="small" data-i="s3_s">Після «Готово!» вікно можна закрити, а завантажений файл видалити.</p>
           </div>
           <div class="mock m3 anim rv" style="--T:12s">
@@ -807,9 +890,8 @@ summary:active{transform:scale(.99);transition-duration:60ms}
         <div class="step-in">
           <div class="rv">
             <h3 data-i="s4_h">Увімкніть режим розробника</h3>
-            <p data-i="s4_p">На сторінці розширень увімкніть перемикач <span class="ui">Режим розробника</span> праворуч угорі. З’являться нові кнопки: натисніть <span class="ui">Завантажити розпаковане розширення</span>.</p>
+            <p data-i="s4_p">Скопіюйте адресу для свого браузера і вставте її в адресний рядок. На сторінці, що відкриється, увімкніть перемикач <span class="ui">Режим розробника</span> праворуч угорі. З’являться нові кнопки: натисніть <span class="ui">Завантажити розпаковане розширення</span>.</p>
             <p class="small" data-i="s4_edge">В Edge перемикач розташований унизу меню ліворуч.</p>
-            <p class="small" data-i="s4_miss">Сторінка не відкрилася сама? Скопіюйте адресу для свого браузера і вставте її в адресний рядок:</p>
             <div class="addrs">
               <div class="addr-row"><span class="b">Chrome</span><code>chrome://extensions</code><button class="cp" type="button" data-copy="chrome://extensions"><svg class="ic i-copy"><use href="#i-copy"/></svg><svg class="ic i-check"><use href="#i-check"/></svg><span data-i="copy">Копіювати</span></button></div>
               <div class="addr-row"><span class="b">Edge</span><code>edge://extensions</code><button class="cp" type="button" data-copy="edge://extensions"><svg class="ic i-copy"><use href="#i-copy"/></svg><svg class="ic i-check"><use href="#i-check"/></svg><span data-i="copy">Копіювати</span></button></div>
@@ -843,9 +925,41 @@ summary:active{transform:scale(.99);transition-duration:60ms}
             <h3 data-i="s5_h">Вставте шлях і виберіть папку</h3>
             <p data-i="s5_p">Відкриється вікно вибору папки. Шукати нічого не треба: інсталятор уже скопіював шлях. Клацніть адресний рядок угорі вікна, натисніть <kbd>Ctrl</kbd> + <kbd>V</kbd> і <kbd>Enter</kbd>, а потім <span class="ui">Вибір папки</span>.</p>
             <p class="small" data-i="s5_miss">Нічого не вставилося? Скопіюйте шлях звідси:</p>
-            <div class="copy1"><code>%LOCALAPPDATA%\SproutSaver\extension</code><button class="cp" type="button" data-copy="%LOCALAPPDATA%\SproutSaver\extension"><svg class="ic i-copy"><use href="#i-copy"/></svg><svg class="ic i-check"><use href="#i-check"/></svg><span data-i="copy">Копіювати</span></button></div>
+            <div class="copy1 o-win"><code>%LOCALAPPDATA%\SproutSaver\extension</code><button class="cp" type="button" data-copy="%LOCALAPPDATA%\SproutSaver\extension"><svg class="ic i-copy"><use href="#i-copy"/></svg><svg class="ic i-check"><use href="#i-check"/></svg><span data-i="copy">Копіювати</span></button></div>
+            <div class="copy1 o-mac"><code>~/Library/Application Support/SproutSaver/extension</code><button class="cp" type="button" data-copy="~/Library/Application Support/SproutSaver/extension"><svg class="ic i-copy"><use href="#i-copy"/></svg><svg class="ic i-check"><use href="#i-check"/></svg><span data-i="copy">Копіювати</span></button></div>
+            <div class="copy1 o-linux"><code>~/.local/share/SproutSaver/extension</code><button class="cp" type="button" data-copy="~/.local/share/SproutSaver/extension"><svg class="ic i-copy"><use href="#i-copy"/></svg><svg class="ic i-check"><use href="#i-check"/></svg><span data-i="copy">Копіювати</span></button></div>
           </div>
-          <div class="mock m5 anim rv" style="--T:13.2s">
+          <div class="mock m5 anim rv o-mac" style="--T:13.2s">
+<button class="pp" type="button" aria-label="Пауза" data-l="pause"><svg class="ic i-pause"><use href="#i-pause"/></svg><svg class="ic i-play"><use href="#i-play"/></svg></button>
+            <div class="keys" aria-hidden="true"><kbd class="k0">⌘</kbd>+<kbd class="k0">Shift</kbd>+<kbd class="k0">G</kbd><svg class="ic"><use href="#i-caret-right"/></svg><kbd class="k1">⌘</kbd>+<kbd class="k1">V</kbd><svg class="ic"><use href="#i-caret-right"/></svg><kbd class="k2">Enter</kbd></div>
+            <div class="w fd" aria-hidden="true">
+              <div class="fd-t"><span data-i="m5_t">Виберіть каталог розширення.</span></div>
+              <div class="fd-nav"><div class="addr"><span class="a2 e">~/Library/Application Support/SproutSaver/extension<i class="caret"></i></span><span class="a3">~/Library/Application Support/SproutSaver/extension</span></div></div>
+              <div class="fd-main">
+                <div class="fd-side">
+                  <div><svg class="ic"><use href="#i-house"/></svg><span data-i="m5_home">Головна</span></div><div><svg class="ic"><use href="#i-desktop"/></svg><span data-i="m5_desk">Робочий стіл</span></div><div><svg class="ic"><use href="#i-download-simple"/></svg><span data-i="m5_dl">Завантаження</span></div><div><svg class="ic"><use href="#i-file-text"/></svg><span data-i="m5_docs">Документи</span></div>
+                </div>
+                <div class="fd-list after"><div><svg class="ic"><use href="#i-folder"/></svg>_locales</div><div><svg class="ic"><use href="#i-folder"/></svg>icons</div></div>
+              </div>
+              <div class="fd-foot"><div class="fd-btns"><span class="wb" data-i="m5_no">Скасувати</span><span class="wb p tgt hot" style="--d:6.6s"><span data-i="m5_sel">Вибрати</span><span class="cur" style="--fx:-200px;--fy:-120px"><svg><use href="#i-cursor"/></svg></span></span></div></div>
+            </div>
+          </div>
+          <div class="mock m5 anim rv o-linux" style="--T:13.2s">
+<button class="pp" type="button" aria-label="Пауза" data-l="pause"><svg class="ic i-pause"><use href="#i-pause"/></svg><svg class="ic i-play"><use href="#i-play"/></svg></button>
+            <div class="keys" aria-hidden="true"><kbd class="k0">Ctrl</kbd>+<kbd class="k0">L</kbd><svg class="ic"><use href="#i-caret-right"/></svg><kbd class="k1">Ctrl</kbd>+<kbd class="k1">V</kbd><svg class="ic"><use href="#i-caret-right"/></svg><kbd class="k2">Enter</kbd></div>
+            <div class="w fd" aria-hidden="true">
+              <div class="fd-t"><span data-i="m5_t">Виберіть каталог розширення.</span></div>
+              <div class="fd-nav"><div class="addr"><span class="a2 e">~/.local/share/SproutSaver/extension<i class="caret"></i></span><span class="a3">~/.local/share/SproutSaver/extension</span></div></div>
+              <div class="fd-main">
+                <div class="fd-side">
+                  <div><svg class="ic"><use href="#i-house"/></svg><span class="tgt" style="--d:0s"><span data-i="l_home">Домівка</span><span class="cur first" style="--fx:150px;--fy:90px"><svg><use href="#i-cursor"/></svg></span></span></div><div><svg class="ic"><use href="#i-desktop"/></svg><span data-i="m5_desk">Робочий стіл</span></div><div><svg class="ic"><use href="#i-download-simple"/></svg><span data-i="m5_dl">Завантаження</span></div><div><svg class="ic"><use href="#i-file-text"/></svg><span data-i="m5_docs">Документи</span></div>
+                </div>
+                <div class="fd-list after"><div><svg class="ic"><use href="#i-folder"/></svg>_locales</div><div><svg class="ic"><use href="#i-folder"/></svg>icons</div></div>
+              </div>
+              <div class="fd-foot"><div class="fd-btns"><span class="wb" data-i="m5_no">Скасувати</span><span class="wb p tgt hot" style="--d:6.6s"><span data-i="m5_open">Відкрити</span><span class="cur" style="--fx:-200px;--fy:-120px"><svg><use href="#i-cursor"/></svg></span></span></div></div>
+            </div>
+          </div>
+          <div class="mock m5 anim rv o-win" style="--T:13.2s">
 <button class="pp" type="button" aria-label="Пауза" data-l="pause"><svg class="ic i-pause"><use href="#i-pause"/></svg><svg class="ic i-play"><use href="#i-play"/></svg></button>
             <div class="keys" aria-hidden="true"><kbd class="k1">Ctrl</kbd>+<kbd class="k1">V</kbd><svg class="ic"><use href="#i-caret-right"/></svg><kbd class="k2">Enter</kbd></div>
             <div class="w fd" aria-hidden="true">
@@ -883,6 +997,7 @@ summary:active{transform:scale(.99);transition-duration:60ms}
             <h3 data-i="s6_h">Готово</h3>
             <p data-i="s6_p">З’явиться картка Sprout Saver, і відкриється сторінка з короткими підказками. На відео з’явиться кнопка «Завантажити»; якщо її немає, оновіть сторінку клавішею <kbd>F5</kbd>.</p>
             <p class="small" data-i="s6_s">Щоб значок розширення був завжди під рукою, натисніть значок пазла праворуч від адресного рядка, а потім шпильку біля Sprout Saver.</p>
+            <p class="small o-mac" data-i="s6_mac">Під час першого завантаження macOS запитає, чи можна SproutSaver отримати доступ до папки «Викачане» (це завантаження). Натисніть <span class="ui">Дозволити</span>. Якщо відмовити, файли зберігатимуться в папці «Фільми», у Sprout Saver.</p>
           </div>
           <div class="mock cards6 rv" aria-hidden="true">
             <div class="xcard">
@@ -926,7 +1041,7 @@ summary:active{transform:scale(.99);transition-duration:60ms}
     </div>
     <div class="faq rv">
       <details><summary><span data-i="q1">Windows не дає запустити файл</span><svg class="ic"><use href="#i-plus"/></svg></summary><div class="ans" data-i="a1">Клацніть файл правою кнопкою миші, виберіть «Властивості», унизу поставте прапорець «Розблокувати» і натисніть «OK». Потім запустіть файл ще раз.</div></details>
-      <details><summary><span data-i="q2">Антивірус блокує або видалив файл</span><svg class="ic"><use href="#i-plus"/></svg></summary><div class="ans" data-i="a2">Це хибне спрацювання: антивіруси часто так реагують на програми для завантаження відео. Дозвольте файл в антивірусі або додайте папку <code>%LOCALAPPDATA%\SproutSaver</code> до винятків, а потім запустіть інсталятор ще раз.</div></details>
+      <details class="o-win"><summary><span data-i="q2">Антивірус блокує або видалив файл</span><svg class="ic"><use href="#i-plus"/></svg></summary><div class="ans" data-i="a2">Це хибне спрацювання: антивіруси часто так реагують на програми для завантаження відео. Дозвольте файл в антивірусі або додайте папку <code>%LOCALAPPDATA%\SproutSaver</code> до винятків, а потім запустіть інсталятор ще раз.</div></details>
       <details><summary><span data-i="q3">Немає режиму розробника або кнопки «Завантажити розпаковане розширення»</span><svg class="ic"><use href="#i-plus"/></svg></summary><div class="ans" data-i="a3">Найімовірніше, це робочий комп’ютер, і адміністратор заборонив розширення. На такому комп’ютері, на жаль, не вийде.</div></details>
       <details><summary><span data-i="q4">Кнопка пише «Немає зв’язку»</span><svg class="ic"><use href="#i-plus"/></svg></summary><div class="ans" data-i="a4">Натисніть <kbd>F5</kbd>: сторінка оновиться, і все запрацює.</div></details>
       <details><summary><span data-i="q5">У панелі написано «Помічника Sprout Saver не знайдено»</span><svg class="ic"><use href="#i-plus"/></svg></summary><div class="ans" data-i="a5">Запустіть інсталятор ще раз і перезапустіть браузер.</div></details>
@@ -934,8 +1049,15 @@ summary:active{transform:scale(.99);transition-duration:60ms}
       <details><summary><span data-i="q7">На картці розширення з’явилася кнопка «Помилки»</span><svg class="ic"><use href="#i-plus"/></svg></summary><div class="ans" data-i="a7">Відкрийте її і натисніть «Очистити все». Якщо розширення при цьому не працює, натисніть круглу стрілку на картці, а потім <kbd>F5</kbd> на сторінці.</div></details>
       <details><summary><span data-i="q8">Що не завантажується взагалі</span><svg class="ic"><use href="#i-plus"/></svg></summary><div class="ans" data-i="a8">Netflix, Megogo, Sweet.tv та інші онлайн-кінотеатри: там відео захищене від копіювання.</div></details>
       <details><summary><span data-i="q11">Які дані читає розширення і куди їх передає?</span><svg class="ic"><use href="#i-plus"/></svg></summary><div class="ans" data-i="a11">Адресу й назву відкритої сторінки та посилання на відео в ній. Передає їх лише помічникові на вашому комп’ютері, а він завантажує відео просто із сайту. Якщо на сайті потрібен вхід, помічник на час завантаження отримує куки цього сайту й потім видаляє їх; вхід у Google і YouTube не передається. Реклами, стеження й збору статистики немає.</div></details>
+      <details id="command"><summary><span data-i="q12">Встановлення однією командою: термінал і сервери</span><svg class="ic"><use href="#i-plus"/></svg></summary><div class="ans">
+        <p data-i="a12">На macOS і Linux вставте цей рядок у термінал і натисніть <kbd>Enter</kbd>. Кроки 1 і 2 тоді не потрібні, права адміністратора теж.</p>
+        <div class="copy1 cmd"><code>curl -fsSL https://oleksandrtymoshenkowork-dev.github.io/sproutsaver/install.sh | sh -s uk</code><button class="cp" type="button" data-copy="curl -fsSL https://oleksandrtymoshenkowork-dev.github.io/sproutsaver/install.sh | sh -s uk"><svg class="ic i-copy"><use href="#i-copy"/></svg><svg class="ic i-check"><use href="#i-check"/></svg><span data-i="copy">Копіювати</span></button></div>
+        <p data-i="a12_use">На сервері без браузера завантажуйте просто з термінала, файл збережеться в поточну папку. Для музики додайте <code>--mp3</code>.</p>
+        <div class="copy1"><code>~/.local/bin/sproutsaver "https://..."</code></div>
+        <p data-i="a12_yt">YouTube на орендованих серверах часто не віддає відео без входу в акаунт. Це обмеження YouTube, інші сайти працюють.</p></div></details>
+      <details><summary><span data-i="q13">Чи може встановити Claude Code?</span><svg class="ic"><use href="#i-plus"/></svg></summary><div class="ans" data-i="a13">Так. Напишіть йому: «Встанови Sprout Saver за інструкцією з github.com/oleksandrtymoshenkowork-dev/sproutsaver». Останній крок, підключення розширення в браузері, зробіть самі: браузери не дозволяють цього програмам.</div></details>
       <details><summary><span data-i="q9">Як видалити</span><svg class="ic"><use href="#i-plus"/></svg></summary><div class="ans" data-i="a9">На сторінці розширень натисніть «Видалити» на картці Sprout Saver. Потім вставте <code>%LOCALAPPDATA%</code> в адресний рядок Провідника і видаліть папку SproutSaver.</div></details>
-      <details><summary><span data-i="q10">Чи працює у Firefox, Safari або на телефоні?</span><svg class="ic"><use href="#i-plus"/></svg></summary><div class="ans" data-i="a10">Ні. Потрібен Chrome, Edge або Opera на комп’ютері з Windows 10 чи 11.</div></details>
+      <details><summary><span data-i="q10">Чи працює у Firefox, Safari або на телефоні?</span><svg class="ic"><use href="#i-plus"/></svg></summary><div class="ans" data-i="a10">Ні. Потрібен Chrome, Edge або Opera на комп’ютері з Windows, macOS чи Linux.</div></details>
     </div>
   </div>
 </section>
@@ -960,9 +1082,9 @@ const T = {
     hero_h: "Скачивайте видео и музыку почти с любого сайта",
     hero_p: "Кнопка «Скачать» появляется прямо на видео: YouTube, Instagram, TikTok, онлайн-курсы. Музыку можно сохранить в MP3.",
     pc_h: "Устанавливается на компьютер",
-    pc_p: "Sprout Saver работает в браузере на компьютере с Windows 10 или 11. Откройте эту страницу на компьютере, и установка займёт около 5 минут.",
+    pc_p: "Sprout Saver работает в браузере на компьютере с Windows, macOS или Linux. Откройте эту страницу на компьютере, и установка займёт около 5 минут.",
     pc_share: "Отправить ссылку себе", pc_copy: "Скопировать ссылку", pc_copied: "Ссылка скопирована",
-    pc_step: "Скачать установщик можно на компьютере с Windows.",
+    pc_step: "Скачать установщик можно на компьютере.",
     cta: "Скачать установщик", cta_sub: "Windows 10 и 11, бесплатно", how: "Как установить",
     next: "Файл скачивается. Дальше откройте его: шаг 2 ниже.",
     d_title: "Урок 3. Композиция", d_btn: "Скачать", d_clear: "Убрать готовые", d_file1: "Урок 3. Композиция", d_file2: "Любимая песня", d_done: "Готово",
@@ -980,16 +1102,15 @@ const T = {
     m2_p: "Фильтр SmartScreen в Microsoft Defender предотвратил запуск неопознанного приложения, которое может подвергнуть компьютер риску.",
     m2_more: "Подробнее", m2_app: "Приложение:", m2_pubk: "Издатель:", m2_pubv: "Неизвестный издатель", m2_run: "Выполнить в любом случае", m2_dont: "Не выполнять",
     s3_h: "Подождите от 3 до 10 минут",
-    s3_p: "Откроется чёрное окно. Ничего не нажимайте: оно само скачает и настроит всё нужное, это около 300 МБ. Когда появится зелёное «Готово!», браузер сам откроет страницу расширений.",
+    s3_p: "Откроется чёрное окно. Ничего не нажимайте: оно само скачает и настроит всё нужное, это около 300 МБ. Когда появится зелёное «Готово!», браузер откроет эту страницу на шаге 4.",
     s3_s: "После «Готово!» окно можно закрыть, а скачанный файл удалить.",
     m3_t: "Установка Sprout Saver", m3_0: "Скачиваю последнюю версию Sprout Saver...", m3_1: "Копирую расширение и помощника...",
     m3_2: "Скачиваю Python (11 МБ)...", m3_3: "Скачиваю yt-dlp (24 МБ)...", m3_4: "Скачиваю ffmpeg (200 МБ, это самый долгий шаг)...",
     m3_5: "Скачиваю deno (43 МБ, он нужен для YouTube)...", m3_6: "Регистрирую помощника в браузере...",
     m3_7: "Готово! Осталось один раз подключить расширение в браузере:",
     s4_h: "Включите режим разработчика",
-    s4_p: "На странице расширений включите переключатель <span class=\"ui\">Режим разработчика</span> справа вверху. Появятся новые кнопки: нажмите <span class=\"ui\">Загрузить распакованное расширение</span>.",
+    s4_p: "Скопируйте адрес для своего браузера и вставьте его в адресную строку. На открывшейся странице включите переключатель <span class=\"ui\">Режим разработчика</span> справа вверху. Появятся новые кнопки: нажмите <span class=\"ui\">Загрузить распакованное расширение</span>.",
     s4_edge: "В Edge переключатель находится внизу меню слева.",
-    s4_miss: "Страница не открылась сама? Скопируйте адрес для своего браузера и вставьте его в адресную строку:",
     copy: "Копировать", copied: "Скопировано",
     m4_h: "Расширения", m4_s: "Поиск расширений", m4_dev: "Режим разработчика",
     m4_load: "Загрузить распакованное расширение", m4_pack: "Упаковать расширение", m4_upd: "Обновить",
@@ -1001,6 +1122,7 @@ const T = {
     s6_h: "Готово",
     s6_p: "Появится карточка Sprout Saver, и откроется страница с короткими подсказками. На видео появится кнопка «Скачать»; если её нет, обновите страницу клавишей <kbd>F5</kbd>.",
     s6_s: "Чтобы значок расширения всегда был под рукой, нажмите значок пазла справа от адресной строки, а затем булавку рядом с Sprout Saver.",
+    s6_mac: "При первой загрузке macOS спросит, можно ли SproutSaver открывать папку «Загрузки». Нажмите <span class=\"ui\">Разрешить</span>. Если отказать, файлы будут сохраняться в папку «Фильмы», в Sprout Saver.",
     m6_d: "Скачивает видео и музыку почти с любых сайтов.", m6_more: "Сведения", m6_del: "Удалить",
     use_h: "Как пользоваться", use_p: "После установки всё работает само. Вот что стоит знать.",
     u1_h: "Кнопка на видео", u1_p: "Наведите мышь на видео, и в углу появится кнопка «Скачать». Нажмите её, и видео начнёт скачиваться.",
@@ -1020,8 +1142,64 @@ const T = {
     q7: "На карточке расширения появилась кнопка «Ошибки»", a7: "Откройте её и нажмите «Удалить все». Если расширение при этом не работает, нажмите круглую стрелку на карточке, а затем <kbd>F5</kbd> на странице.",
     q8: "Что не скачивается вообще", a8: "Netflix, Megogo, Sweet.tv и другие онлайн-кинотеатры: там видео защищено от копирования.",
     q9: "Как удалить", a9: "На странице расширений нажмите «Удалить» на карточке Sprout Saver. Затем вставьте <code>%LOCALAPPDATA%</code> в адресную строку Проводника и удалите папку SproutSaver.",
-    q10: "Работает ли в Firefox, Safari или на телефоне?", a10: "Нет. Нужен Chrome, Edge или Opera на компьютере с Windows 10 или 11.",
+    q10: "Работает ли в Firefox, Safari или на телефоне?", a10: "Нет. Нужен Chrome, Edge или Opera на компьютере с Windows, macOS или Linux.",
     q11: "Какие данные читает расширение и куда их передаёт?", a11: "Адрес и название открытой страницы и ссылки на видео в ней. Передаёт их только помощнику на вашем компьютере, а он скачивает видео прямо с сайта. Если на сайте нужен вход, помощник на время загрузки получает куки этого сайта и потом удаляет их; вход в Google и YouTube не передаётся. Рекламы, слежки и сбора статистики нет.",
+    os_l: "Операционная система",
+    cta_sub_mac: "macOS 12 и новее, бесплатно",
+    cta_sub_linux: "Ubuntu, Fedora, Arch и другие, бесплатно",
+    next_unix: "Архив скачивается. Дальше откройте его: шаг 2 ниже.",
+    steps_p_mac: "Самое сложное установщик делает сам. Курсор на картинках показывает, куда нажать. На картинках macOS и Google Chrome.",
+    steps_p_linux: "Самое сложное установщик делает сам. Курсор на картинках показывает, куда нажать. На картинках GNOME (Ubuntu, Fedora) и Google Chrome.",
+    s1_p_mac: "Нажмите кнопку ниже: скачается маленький архив. Safari распакует его сам, а в Chrome щёлкните архив в списке скачанных файлов.",
+    s1_p_linux: "Нажмите кнопку ниже: скачается маленький архив. В папке загрузок щёлкните его правой кнопкой мыши и выберите <span class=\"ui\">Извлечь</span>.",
+    s1_s_mac: "Сначала нужен Google Chrome, Microsoft Edge или Opera: в Safari расширение не работает.",
+    s1_s_linux: "Нужен обычный Chrome, Edge или Opera. Браузер из Snap или Flatpak (например, Chromium в Ubuntu) изолирован от системы и не подойдёт.",
+    m1_file_mac: "Установить Sprout Saver.zip",
+    m1_file_linux: "Установить Sprout Saver.tar.gz",
+    m1_size_unix: "1,0 КБ",
+    s2_p_mac: "Дважды щёлкните файл «Установить Sprout Saver.command». macOS скажет, что не может его проверить: нажмите <span class=\"ui\">Готово</span>, а не синюю кнопку. Затем откройте <span class=\"ui\">Системные настройки</span>, раздел <span class=\"ui\">Конфиденциальность и безопасность</span>, прокрутите вниз и нажмите <span class=\"ui\">Все равно открыть</span>. Mac попросит пароль.",
+    s2_s_mac: "Так macOS встречает все программы без платной подписи Apple. Это не значит, что файл заражён. <a href=\"#command\">Одной командой</a> в Терминале можно обойтись без этих окон.",
+    s2_p_linux: "Щёлкните файл «Установить Sprout Saver.sh» правой кнопкой мыши и выберите <span class=\"ui\">Запустить как приложение</span>. Откроется терминал.",
+    s2_s_linux: "В KDE дважды щёлкните файл и выберите «Выполнить». Нет такого пункта? Установите <a href=\"#command\">одной командой</a>.",
+    s3_p_unix: "Откроется окно терминала. Ничего не нажимайте: оно само скачает и настроит всё нужное, это около 150 МБ. Когда появится «Готово!», браузер откроет эту страницу на шаге 4.",
+    m3_0_unix: "Скачиваю Python (25 МБ)...",
+    m3_1_unix: "Скачиваю последнюю версию Sprout Saver...",
+    m3_2_unix: "Копирую расширение и помощника...",
+    m3_3_unix: "Скачиваю yt-dlp (38 МБ)...",
+    m3_4_mac: "Скачиваю ffmpeg (37 МБ)...",
+    m3_4_linux: "Скачиваю ffmpeg (62 МБ)...",
+    m3_5_unix: "Скачиваю deno (40 МБ)...",
+    s5_p_mac: "Откроется окно выбора папки. Искать ничего не нужно: установщик уже скопировал путь. Нажмите <kbd>⌘</kbd> + <kbd>Shift</kbd> + <kbd>G</kbd>, затем <kbd>⌘</kbd> + <kbd>V</kbd> и <kbd>Enter</kbd>, а потом <span class=\"ui\">Выбрать</span>.",
+    s5_p_linux: "Откроется окно выбора папки. Искать ничего не нужно: установщик уже скопировал путь. Нажмите слева <span class=\"ui\">Домашняя папка</span>, затем <kbd>Ctrl</kbd> + <kbd>L</kbd>, <kbd>Ctrl</kbd> + <kbd>V</kbd> и <kbd>Enter</kbd>. Если окно не закрылось, нажмите <span class=\"ui\">Открыть</span>.",
+    req_mac: "Нужно: macOS 12 или новее, браузер Chrome, Edge или Opera и интернет. Подходят Mac с Apple Silicon и Intel.",
+    req_linux: "Нужно: Linux на процессоре x86-64 или ARM64, браузер Chrome, Edge или Opera (не из Snap и Flatpak) и интернет. Права администратора не нужны. Alpine Linux не подходит.",
+    q1_mac: "macOS не даёт открыть файл",
+    a1_mac: "Откройте Системные настройки, раздел «Конфиденциальность и безопасность», прокрутите вниз и нажмите «Все равно открыть». Кнопка появляется только после попытки открыть файл. Не получается? Установите <a href=\"#command\">одной командой</a>.",
+    q1_linux: "Файл открывается как текст",
+    a1_linux: "Щёлкните его правой кнопкой мыши и выберите «Запустить как приложение». Если такого пункта нет, установите <a href=\"#command\">одной командой</a>.",
+    a9_unix: "На странице расширений нажмите «Удалить» на карточке Sprout Saver. Затем выполните в терминале <code>~/.local/bin/sproutsaver --remove</code>: остальное он уберёт сам.",
+    q12: "Установка одной командой: терминал и серверы",
+    a12: "На macOS и Linux вставьте эту строку в терминал и нажмите <kbd>Enter</kbd>. Шаги 1 и 2 тогда не нужны, права администратора тоже.",
+    a12_use: "На сервере без браузера скачивайте прямо из терминала, файл сохранится в текущую папку. Для музыки добавьте <code>--mp3</code>.",
+    a12_yt: "YouTube на арендованных серверах часто не отдаёт видео без входа в аккаунт. Это ограничение YouTube, другие сайты работают.",
+    q13: "Может ли установить Claude Code?",
+    a13: "Да. Напишите ему: «Установи Sprout Saver по инструкции с github.com/oleksandrtymoshenkowork-dev/sproutsaver». Последний шаг, подключение расширения в браузере, сделайте сами: браузеры не разрешают этого программам.",
+    g_h: "Файл «Установить Sprout Saver.command» не был открыт",
+    g_p: "Apple не удалось подтвердить, что файл «Установить Sprout Saver.command» не содержит вредоносного ПО, которое может нанести вред Вашему Mac или конфиденциальности Ваших данных.",
+    g_done: "Готово",
+    g_trash: "Переместить в Корзину",
+    g_set: "Конфиденциальность и безопасность",
+    g_sec: "Безопасность",
+    g_row: "Файл «Установить Sprout Saver.command» заблокирован для защиты Вашего Mac.",
+    g_open: "Все равно открыть",
+    l_home: "Домашняя папка",
+    l_file: "Установить Sprout Saver.sh",
+    l_open: "Открыть",
+    l_with: "Открыть с помощью…",
+    l_run: "Запустить как приложение",
+    l_prop: "Свойства",
+    m5_sel: "Выбрать",
+    m5_open: "Открыть",
     f1: "Sprout Saver бесплатный, без рекламы и регистрации. Скачивайте только то, что вправе сохранять.",
   },
   en: {
@@ -1031,9 +1209,9 @@ const T = {
     hero_h: "Download videos and music from almost any website",
     hero_p: "A Download button appears right on the video: YouTube, Instagram, TikTok, online courses. Music can be saved as MP3.",
     pc_h: "Installs on a computer",
-    pc_p: "Sprout Saver runs in the browser on a Windows 10 or 11 computer. Open this page on a computer, and setup takes about 5 minutes.",
+    pc_p: "Sprout Saver runs in the browser on a Windows, macOS or Linux computer. Open this page on a computer, and setup takes about 5 minutes.",
     pc_share: "Send the link to yourself", pc_copy: "Copy the link", pc_copied: "Link copied",
-    pc_step: "The installer can be downloaded on a Windows computer.",
+    pc_step: "The installer can be downloaded on a computer.",
     cta: "Download the installer", cta_sub: "Windows 10 and 11, free", how: "How to install",
     next: "The file is downloading. Next, open it: see step 2 below.",
     d_title: "Lesson 3. Composition", d_btn: "Download", d_clear: "Clear finished", d_file1: "Lesson 3. Composition", d_file2: "Favorite song", d_done: "Done",
@@ -1051,16 +1229,15 @@ const T = {
     m2_p: "Microsoft Defender SmartScreen prevented an unrecognized app from starting. Running this app might put your PC at risk.",
     m2_more: "More info", m2_app: "App:", m2_pubk: "Publisher:", m2_pubv: "Unknown publisher", m2_run: "Run anyway", m2_dont: "Don't run",
     s3_h: "Wait 3 to 10 minutes",
-    s3_p: "A black window opens. Don't click anything: it downloads and sets up everything it needs, about 300 MB. When the green “Done!” appears, the browser opens the extensions page by itself.",
+    s3_p: "A black window opens. Don't click anything: it downloads and sets up everything it needs, about 300 MB. When the green “Done!” appears, the browser opens this page at step 4.",
     s3_s: "After “Done!” you can close the window and delete the downloaded file.",
     m3_t: "Sprout Saver setup", m3_0: "Downloading the latest Sprout Saver...", m3_1: "Copying the extension and the helper...",
     m3_2: "Downloading Python (11 MB)...", m3_3: "Downloading yt-dlp (24 MB)...", m3_4: "Downloading ffmpeg (200 MB, the longest step)...",
     m3_5: "Downloading deno (43 MB, needed for YouTube)...", m3_6: "Registering the helper in the browser...",
     m3_7: "Done! Now add the extension to your browser (one time only):",
     s4_h: "Turn on Developer mode",
-    s4_p: "On the extensions page, turn on the <span class=\"ui\">Developer mode</span> switch in the top right. New buttons appear: click <span class=\"ui\">Load unpacked</span>.",
+    s4_p: "Copy the address for your browser and paste it into the address bar. On the page that opens, turn on the <span class=\"ui\">Developer mode</span> switch in the top right. New buttons appear: click <span class=\"ui\">Load unpacked</span>.",
     s4_edge: "In Edge, the switch is at the bottom of the left menu.",
-    s4_miss: "The page didn't open by itself? Copy the address for your browser and paste it into the address bar:",
     copy: "Copy", copied: "Copied",
     m4_h: "Extensions", m4_s: "Search extensions", m4_dev: "Developer mode",
     m4_load: "Load unpacked", m4_pack: "Pack extension", m4_upd: "Update",
@@ -1072,6 +1249,7 @@ const T = {
     s6_h: "Done",
     s6_p: "A Sprout Saver card appears and a short tips page opens. Videos will show a Download button; if not, reload the page with <kbd>F5</kbd>.",
     s6_s: "To keep the extension icon handy, click the puzzle icon to the right of the address bar, then the pin next to Sprout Saver.",
+    s6_mac: "At the first download macOS asks whether SproutSaver may access your Downloads folder. Click <span class=\"ui\">Allow</span>. If you refuse, files are saved to the Movies folder, in Sprout Saver.",
     m6_d: "Downloads videos and music from almost any website.", m6_more: "Details", m6_del: "Remove",
     use_h: "How to use it", use_p: "Once installed, everything works by itself. Here's what to know.",
     u1_h: "A button on every video", u1_p: "Hover over a video, and a Download button appears in the corner. Click it, and the video starts downloading.",
@@ -1091,15 +1269,70 @@ const T = {
     q7: "An “Errors” button appeared on the extension card", a7: "Open it and click “Clear all”. If the extension still doesn't work, click the round arrow on the card, then press <kbd>F5</kbd> on the page.",
     q8: "What can't be downloaded at all", a8: "Netflix and other streaming services: their videos are copy-protected.",
     q9: "How to remove it", a9: "On the extensions page, click “Remove” on the Sprout Saver card. Then paste <code>%LOCALAPPDATA%</code> into the File Explorer address bar and delete the SproutSaver folder.",
-    q10: "Does it work in Firefox, Safari or on a phone?", a10: "No. You need Chrome, Edge or Opera on a Windows 10 or 11 computer.",
+    q10: "Does it work in Firefox, Safari or on a phone?", a10: "No. You need Chrome, Edge or Opera on a Windows, macOS or Linux computer.",
     q11: "What data does the extension read, and where does it send it?", a11: "The address and title of the open page and the video links on it. It passes them only to the helper on your computer, which downloads the video straight from the site. If the site needs a sign-in, the helper gets that site's cookies for the download and deletes them afterwards; Google and YouTube sign-ins are never passed on. No ads, no tracking, no statistics.",
+    os_l: "Operating system",
+    cta_sub_mac: "macOS 12 and later, free",
+    cta_sub_linux: "Ubuntu, Fedora, Arch and others, free",
+    next_unix: "The archive is downloading. Next, open it: see step 2 below.",
+    steps_p_mac: "The installer does the hard part. The cursor in each picture shows where to click. The pictures show macOS and Google Chrome.",
+    steps_p_linux: "The installer does the hard part. The cursor in each picture shows where to click. The pictures show GNOME (Ubuntu, Fedora) and Google Chrome.",
+    s1_p_mac: "Click the button below to download a small archive. Safari unpacks it by itself; in Chrome, click the archive in the download list.",
+    s1_p_linux: "Click the button below to download a small archive. In the Downloads folder, right-click it and choose <span class=\"ui\">Extract</span>.",
+    s1_s_mac: "You need Google Chrome, Microsoft Edge or Opera first: the extension doesn't work in Safari.",
+    s1_s_linux: "You need regular Chrome, Edge or Opera. A browser from Snap or Flatpak (such as Chromium on Ubuntu) is isolated from the system and won't work.",
+    m1_file_mac: "Install Sprout Saver.zip",
+    m1_file_linux: "Install Sprout Saver.tar.gz",
+    m1_size_unix: "0.9 KB",
+    s2_p_mac: "Double-click “Install Sprout Saver.command”. macOS says it can't check the file: click <span class=\"ui\">Done</span>, not the blue button. Then open <span class=\"ui\">System Settings</span>, <span class=\"ui\">Privacy & Security</span>, scroll down and click <span class=\"ui\">Open Anyway</span>. Your Mac will ask for your password.",
+    s2_s_mac: "macOS does this with every program that has no paid Apple signature. It doesn't mean the file is infected. With <a href=\"#command\">one command</a> in Terminal you can skip these windows.",
+    s2_p_linux: "Right-click “Install Sprout Saver.sh” and choose <span class=\"ui\">Run as a Program</span>. A terminal opens.",
+    s2_s_linux: "In KDE, double-click the file and choose “Execute”. No such item? Install with <a href=\"#command\">one command</a>.",
+    s3_p_unix: "A terminal window opens. Don't click anything: it downloads and sets up everything it needs, about 150 MB. When “Done!” appears, the browser opens this page at step 4.",
+    m3_0_unix: "Downloading Python (25 MB)...",
+    m3_1_unix: "Downloading the latest Sprout Saver...",
+    m3_2_unix: "Copying the extension and the helper...",
+    m3_3_unix: "Downloading yt-dlp (38 MB)...",
+    m3_4_mac: "Downloading ffmpeg (37 MB)...",
+    m3_4_linux: "Downloading ffmpeg (62 MB)...",
+    m3_5_unix: "Downloading deno (40 MB)...",
+    s5_p_mac: "A folder window opens. No need to search: the installer has already copied the path. Press <kbd>⌘</kbd> + <kbd>Shift</kbd> + <kbd>G</kbd>, then <kbd>⌘</kbd> + <kbd>V</kbd> and <kbd>Enter</kbd>, then click <span class=\"ui\">Select</span>.",
+    s5_p_linux: "A folder window opens. No need to search: the installer has already copied the path. Click <span class=\"ui\">Home</span> on the left, then press <kbd>Ctrl</kbd> + <kbd>L</kbd>, <kbd>Ctrl</kbd> + <kbd>V</kbd> and <kbd>Enter</kbd>. If the window stays open, click <span class=\"ui\">Open</span>.",
+    req_mac: "Requirements: macOS 12 or later, Chrome, Edge or Opera, and an internet connection. Works on Apple silicon and Intel Macs.",
+    req_linux: "Requirements: Linux on an x86-64 or ARM64 processor, Chrome, Edge or Opera (not from Snap or Flatpak), and an internet connection. No administrator rights needed. Alpine Linux is not supported.",
+    q1_mac: "macOS won't let me open the file",
+    a1_mac: "Open System Settings, Privacy & Security, scroll down and click “Open Anyway”. The button appears only after you try to open the file. Still no luck? Install with <a href=\"#command\">one command</a>.",
+    q1_linux: "The file opens as text",
+    a1_linux: "Right-click it and choose “Run as a Program”. If there is no such item, install with <a href=\"#command\">one command</a>.",
+    a9_unix: "On the extensions page, click “Remove” on the Sprout Saver card. Then run <code>~/.local/bin/sproutsaver --remove</code> in the terminal: it removes everything else.",
+    q12: "Installing with one command: terminal and servers",
+    a12: "On macOS and Linux, paste this line into the terminal and press <kbd>Enter</kbd>. Steps 1 and 2 are then not needed, and neither are administrator rights.",
+    a12_use: "On a server without a browser, download straight from the terminal; the file is saved to the current folder. For music, add <code>--mp3</code>.",
+    a12_yt: "On rented servers, YouTube often refuses videos without a sign-in. This is YouTube's restriction; other sites work.",
+    q13: "Can Claude Code install it?",
+    a13: "Yes. Tell it: “Install Sprout Saver using the instructions at github.com/oleksandrtymoshenkowork-dev/sproutsaver”. Do the last step, adding the extension to the browser, yourself: browsers don't let programs do it.",
+    g_h: "“Install Sprout Saver.command” Not Opened",
+    g_p: "Apple could not verify “Install Sprout Saver.command” is free of malware that may harm your Mac or compromise your privacy.",
+    g_done: "Done",
+    g_trash: "Move to Trash",
+    g_set: "Privacy & Security",
+    g_sec: "Security",
+    g_row: "“Install Sprout Saver.command” was blocked to protect your Mac.",
+    g_open: "Open Anyway",
+    l_home: "Home",
+    l_file: "Install Sprout Saver.sh",
+    l_open: "Open",
+    l_with: "Open With…",
+    l_run: "Run as a Program",
+    l_prop: "Properties",
+    m5_sel: "Select",
+    m5_open: "Open",
     f1: "Sprout Saver is free, with no ads and no sign-up. Only download what you have the right to keep.",
   },
 };
 const FILES = {
-  uk: ["install/SproutSaver-uk.bat", "Встановити Sprout Saver.bat"],
-  ru: ["install/SproutSaver-ru.bat", "Установить Sprout Saver.bat"],
-  en: ["install/SproutSaver-en.bat", "Install Sprout Saver.bat"],
+  uk: "Встановити Sprout Saver", ru: "Установить Sprout Saver", en: "Install Sprout Saver",
+  win: ["", ".bat"], mac: ["-mac", ".zip"], linux: ["-linux", ".tar.gz"],
 };
 const root = document.documentElement;
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -1107,22 +1340,68 @@ const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 // Украинский — из разметки
 const nodes = [...document.querySelectorAll("[data-i]")];
 const labels = [...document.querySelectorAll("[data-l]")];
-T.uk = { title: document.title, ver: "Версія", resume: "Продовжити", pc_copy: "Скопіювати посилання", pc_copied: "Посилання скопійовано", copied: "Скопійовано" };
+T.uk = { title: document.title, ver: "Версія", resume: "Продовжити", pc_copy: "Скопіювати посилання", pc_copied: "Посилання скопійовано", copied: "Скопійовано",
+  m5_dl_mac: "Викачане",
+  cta_sub_mac: "macOS 12 і новіші, безкоштовно",
+  cta_sub_linux: "Ubuntu, Fedora, Arch та інші, безкоштовно",
+  next_unix: "Архів завантажується. Далі відкрийте його: крок 2 нижче.",
+  steps_p_mac: "Найскладніше інсталятор робить сам. Курсор на картинках показує, куди натиснути. На картинках macOS і Google Chrome.",
+  steps_p_linux: "Найскладніше інсталятор робить сам. Курсор на картинках показує, куди натиснути. На картинках GNOME (Ubuntu, Fedora) і Google Chrome.",
+  s1_p_mac: "Натисніть кнопку нижче: завантажиться маленький архів. Safari розпакує його сам, а в Chrome клацніть архів у списку завантажень.",
+  s1_p_linux: "Натисніть кнопку нижче: завантажиться маленький архів. У папці завантажень клацніть його правою кнопкою миші й виберіть <span class=\"ui\">Розпакувати</span>.",
+  s1_s_mac: "Спершу потрібен Google Chrome, Microsoft Edge або Opera: у Safari розширення не працює.",
+  s1_s_linux: "Потрібен звичайний Chrome, Edge або Opera. Браузер зі Snap чи Flatpak (наприклад, Chromium в Ubuntu) ізольований від системи і не підійде.",
+  m1_file_mac: "Встановити Sprout Saver.zip",
+  m1_file_linux: "Встановити Sprout Saver.tar.gz",
+  m1_size_unix: "1,0 КБ",
+  s2_p_mac: "Двічі клацніть файл «Встановити Sprout Saver.command». macOS скаже, що не може його перевірити: натисніть <span class=\"ui\">Готово</span>, а не синю кнопку. Потім відкрийте <span class=\"ui\">Системні параметри</span>, розділ <span class=\"ui\">Приватність і безпека</span>, прогорніть донизу й натисніть <span class=\"ui\">Все одно відкрити</span>. Mac попросить пароль.",
+  s2_s_mac: "Так macOS зустрічає всі програми без платного підпису Apple. Це не означає, що файл заражений. <a href=\"#command\">Однією командою</a> в Терміналі можна обійтися без цих вікон.",
+  s2_p_linux: "Клацніть файл «Встановити Sprout Saver.sh» правою кнопкою миші й виберіть <span class=\"ui\">Запустити як програму</span>. Відкриється термінал.",
+  s2_s_linux: "У KDE двічі клацніть файл і виберіть «Виконати». Немає такого пункту? Встановіть <a href=\"#command\">однією командою</a>.",
+  s3_p_unix: "Відкриється вікно термінала. Нічого не натискайте: воно саме завантажить і налаштує все потрібне, це близько 150 МБ. Коли з’явиться «Готово!», браузер відкриє цю сторінку на кроці 4.",
+  m3_0_unix: "Завантажую Python (25 МБ)...",
+  m3_1_unix: "Завантажую останню версію Sprout Saver...",
+  m3_2_unix: "Копіюю розширення та помічника...",
+  m3_3_unix: "Завантажую yt-dlp (38 МБ)...",
+  m3_4_mac: "Завантажую ffmpeg (37 МБ)...",
+  m3_4_linux: "Завантажую ffmpeg (62 МБ)...",
+  m3_5_unix: "Завантажую deno (40 МБ)...",
+  s5_p_mac: "Відкриється вікно вибору папки. Шукати нічого не треба: інсталятор уже скопіював шлях. Натисніть <kbd>⌘</kbd> + <kbd>Shift</kbd> + <kbd>G</kbd>, потім <kbd>⌘</kbd> + <kbd>V</kbd> і <kbd>Enter</kbd>, а тоді <span class=\"ui\">Вибрати</span>.",
+  s5_p_linux: "Відкриється вікно вибору папки. Шукати нічого не треба: інсталятор уже скопіював шлях. Натисніть ліворуч <span class=\"ui\">Домівка</span>, потім <kbd>Ctrl</kbd> + <kbd>L</kbd>, <kbd>Ctrl</kbd> + <kbd>V</kbd> і <kbd>Enter</kbd>. Якщо вікно не закрилося, натисніть <span class=\"ui\">Відкрити</span>.",
+  req_mac: "Потрібно: macOS 12 або новіша, браузер Chrome, Edge чи Opera та інтернет. Підходять Mac з Apple Silicon та Intel.",
+  req_linux: "Потрібно: Linux на процесорі x86-64 або ARM64, браузер Chrome, Edge чи Opera (не зі Snap і Flatpak) та інтернет. Права адміністратора не потрібні. Alpine Linux не підходить.",
+  q1_mac: "macOS не дає відкрити файл",
+  a1_mac: "Відкрийте Системні параметри, розділ «Приватність і безпека», прогорніть донизу й натисніть «Все одно відкрити». Кнопка з’являється лише після спроби відкрити файл. Не виходить? Встановіть <a href=\"#command\">однією командою</a>.",
+  q1_linux: "Файл відкривається як текст",
+  a1_linux: "Клацніть його правою кнопкою миші й виберіть «Запустити як програму». Якщо такого пункту немає, встановіть <a href=\"#command\">однією командою</a>.",
+  a9_unix: "На сторінці розширень натисніть «Видалити» на картці Sprout Saver. Потім виконайте в терміналі <code>~/.local/bin/sproutsaver --remove</code>: усе інше він прибере сам.",
+};
 for (const n of nodes) T.uk[n.dataset.i] ??= n.innerHTML;
 for (const n of labels) T.uk[n.dataset.l] ??= n.getAttribute("aria-label");
 
 let lang = "uk";
+let os = root.dataset.os;
 let version = "";
 const pageLink = () => location.origin + location.pathname + "?lang=" + lang;
+// Строка для этой системы: key_mac или key_linux, затем key_unix, затем общая. На Mac другие клавиши
+function text(key) {
+  const t = T[lang];
+  const own = t[key + "_" + os] ?? (os === "win" ? undefined : t[key + "_unix"]) ?? t[key];
+  return os === "mac" && own ? own.replaceAll("<kbd>F5</kbd>", "<kbd>⌘ R</kbd>").replaceAll("<kbd>Alt</kbd>", "<kbd>Option</kbd>") : own;
+}
 
 function apply(l) {
   const t = T[l];
   lang = l;
   root.lang = l;
   document.title = t.title;
-  for (const n of nodes) if (t[n.dataset.i] !== undefined) n.innerHTML = t[n.dataset.i];
+  for (const n of nodes) if (t[n.dataset.i] !== undefined) n.innerHTML = text(n.dataset.i);
   for (const n of labels) { n.setAttribute("aria-label", t[n.dataset.l]); n.title = t[n.dataset.l]; }
-  for (const a of document.querySelectorAll("a.dl")) { a.href = FILES[l][0]; a.download = FILES[l][1]; }
+  const [part, end] = FILES[os];
+  for (const a of document.querySelectorAll("a.dl")) { a.href = "install/SproutSaver-" + l + part + end; a.download = FILES[l] + end; }
+  for (const b of document.querySelectorAll("[data-os-set]")) b.setAttribute("aria-pressed", String(b.dataset.osSet === os));
+  const command = document.querySelector(".cmd");
+  for (const n of [command.querySelector("code").firstChild, command.querySelector("[data-copy]").getAttributeNode("data-copy")]) n.nodeValue = n.nodeValue.replace(/\w+$/, l);
   for (const b of document.querySelectorAll(".langs button")) b.setAttribute("aria-pressed", String(b.dataset.lang === l));
   const share = document.querySelector(".share span");
   if (!navigator.share) share.textContent = t.pc_copy;
@@ -1132,10 +1411,27 @@ function apply(l) {
 
 function setLang(l) {
   try { localStorage.setItem("lang", l); } catch {}
-  history.replaceState(null, "", "?lang=" + l + location.hash);
-  if (reduce) return apply(l);
+  setParam("lang", l);
+  swap(() => apply(l));
+}
+function setParam(name, value) {
+  const q = new URLSearchParams(location.search);
+  q.set(name, value);
+  history.replaceState(null, "", "?" + q + location.hash);
+}
+function swap(change) {
+  if (reduce) return change();
   root.classList.add("swapping");
-  setTimeout(() => { apply(l); root.classList.remove("swapping"); }, 180);
+  setTimeout(() => { change(); root.classList.remove("swapping"); }, 180);
+}
+// Другая система: файлы, шаги и картинки меняются на месте
+for (const b of document.querySelectorAll("[data-os-set]")) {
+  b.addEventListener("click", () => {
+    if (b.dataset.osSet === os) return;
+    setParam("os", b.dataset.osSet);
+    for (const n of document.querySelectorAll(".next")) n.classList.remove("show");
+    swap(() => { root.dataset.os = os = b.dataset.osSet; apply(lang); });
+  });
 }
 
 // Язык: ?lang= в ссылке, выбранный раньше, иначе по настройкам устройства с приоритетом украинского:
@@ -1285,6 +1581,7 @@ document.addEventListener("click", (e) => {
   e.preventDefault();
   const i = navLinks.indexOf(a);
   navLock = i >= 0;
+  if (target && target.tagName === "DETAILS") target.open = true;
   if (navLock) markNav(i);
   const y = target ? target.getBoundingClientRect().top + scrollY - (parseFloat(getComputedStyle(target).scrollMarginTop) || 0) : 0;
   glideTo(y, () => {
