@@ -31,7 +31,7 @@ await wait(4000);
 shot("folder-1");
 const names = () => page.evaluate(() => { const l = document.querySelector("extensions-manager").shadowRoot.querySelector("extensions-item-list"); return l ? [...l.shadowRoot.querySelectorAll("extensions-item")].map((x) => x.shadowRoot.querySelector("#name").textContent.trim()) : []; });
 const all = MAC ? ['keystroke "g" using {command down, shift down}', 'keystroke "v" using command down', "key code 36", "key code 36"]
-  : (keys || "ctrl+l ctrl+v Return Return").split(" ");
+  : (keys || "alt+Home ctrl+l ctrl+v Return Return").split(" ");
 let list = [];
 for (const [i, k] of all.entries()) {
   press(k, k);
