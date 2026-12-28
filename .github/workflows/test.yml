@@ -65,9 +65,9 @@ jobs:
           export DISPLAY=:99; openbox >/dev/null 2>&1 &
           D=$HOME/.local/share/SproutSaver; mkdir -p $D out all; unzip -q release/SproutSaver.zip -d /tmp/z; cp -r /tmp/z/*/files/extension $D/
           npm init -y >/dev/null; npm i puppeteer-core >/dev/null 2>&1; cp cloud/unpacked.mjs .
-          n=0; for keys in "ctrl+l ctrl+v Return Return Return" "alt+Home ctrl+l ctrl+v Return Return" "ctrl+l ctrl+v Delete Return Return" "slash ctrl+a ctrl+v Return Return" "ctrl+l ctrl+v Tab Return Return"; do
+          n=0; for keys in "alt+Home ctrl+l ctrl+v Return Return" "ctrl+l ctrl+v Delete Return Return" "ctrl+l ctrl+v alt+o Return" "ctrl+l ctrl+v slash Return Return" "alt+Home ctrl+v Return Return"; do
             n=$((n+1)); echo "== $keys"; printf %s "$D/extension" | xclip -selection clipboard
-            timeout 60 node unpacked.mjs /usr/bin/google-chrome "$D/extension" "$keys"; for f in out/*.png; do mv $f all/$n-$(basename $f); done; pkill chrome; sleep 1
+            timeout 60 node unpacked.mjs /usr/bin/google-chrome "$D/extension" "$keys" || true; for f in out/*.png; do mv $f all/$n-$(basename $f); done; pkill chrome || true; sleep 1
           done
       - uses: actions/upload-artifact@v7
         with:
