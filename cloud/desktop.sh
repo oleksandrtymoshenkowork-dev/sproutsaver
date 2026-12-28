@@ -15,7 +15,7 @@ if [ "$(uname -s)" = Darwin ]; then
   CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" EDGE="/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge"
   CP="$D/Google/Chrome" EP="$D/Microsoft Edge"
 else
-  sudo apt-get update >/dev/null; sudo apt-get install -y --no-install-recommends xvfb xterm openbox imagemagick dbus-x11 thunar xclip >/dev/null 2>&1
+  sudo apt-get update >/dev/null; sudo apt-get install -y --no-install-recommends xvfb xterm openbox imagemagick dbus-x11 thunar xclip xdotool >/dev/null 2>&1
   export DISPLAY=:99; Xvfb :99 -screen 0 1400x900x24 >/dev/null 2>&1 & sleep 2
   export DISPLAY=:99; eval "$(dbus-launch --sh-syntax)"; openbox >/dev/null 2>&1 &
   S="$HOME/.local/share/SproutSaver"
@@ -35,7 +35,8 @@ ls "$CP/NativeMessagingHosts" "$EP/NativeMessagingHosts"
 if [ "$(uname -s)" = Darwin ]; then P=$(pbpaste); else P=$(timeout 5 xclip -o -selection clipboard); fi
 [ "$P" = "$S/extension" ]; ok $? "путь к расширению скопирован"
 
-mkdir n; cd n; npm init -y >/dev/null; npm i puppeteer-core >/dev/null 2>&1; cp "$T/cloud/browser.mjs" .
+mkdir n; cd n; npm init -y >/dev/null; npm i puppeteer-core >/dev/null 2>&1; cp "$T"/cloud/*.mjs .; mkdir -p out
+limit 60 node unpacked.mjs "$CHROME" "$S/extension"; ok $? "подключение по шагам с сайта"; mv out/*.png "$O"
 for B in chrome edge; do
   mkdir -p out; [ $B = chrome ] && E="$CHROME" N="$CP" || { E="$EDGE"; N="$EP"; }
   [ -x "$E" ] || { echo "       $B здесь не установлен"; continue; }
@@ -47,6 +48,7 @@ cd ..
 
 "$C" https://www.w3schools.com/html/mov_bbb.mp4 --to v >2.log 2>&1 && [ -s "v/mov_bbb [mov_bbb].mp4" ]; ok $? "видео из терминала"
 "$C" "https://www.youtube.com/watch?v=jNQXAC9IVRw" --to yt >4.log 2>&1 && echo "       YouTube: скачалось" || { echo "       YouTube из облака:"; grep ERROR 4.log | cut -c1-160; }
+rm -f "$HOME"/Downloads/slow*
 "$S/python/bin/SproutSaver" "$T/cloud/protocol.py" "$S"; ok $? "разговор с помощником"
 head -c 1000 /dev/zero >"$S/bin/ffprobe"
 curl -fsSL --retry 5 "$BASE/install.sh" | SPROUT_BASE=$BASE sh -s ru >5.log 2>&1; grep -q "обновлён до версии" 5.log && grep -q "yt-dlp уже есть" 5.log && grep -q "ffmpeg не запускается" 5.log; ok $? "установка поверх чинит испорченное"

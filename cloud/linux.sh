@@ -6,7 +6,7 @@ if ! command -v curl >/dev/null || ! command -v tar >/dev/null || ! command -v g
   { apt-get update && apt-get install -y curl ca-certificates procps || dnf install -y --allowerasing curl tar gzip procps-ng util-linux ||
     zypper -n install curl tar gzip procps || pacman -Sy --noconfirm curl tar gzip procps-ng; } >/tmp/pkg.log 2>&1 || tail -5 /tmp/pkg.log
 fi
-if [ "$WHO" = root ]; then H=/root; run() { sh -c "$1"; }
+if [ "$WHO" = root ]; then H=/root; run() { sh -c "cd ~ && $1"; }
 else useradd -m "$WHO"; H=/home/$WHO; run() { su "$WHO" -s /bin/sh -c "cd ~ && $1"; }; fi
 fail=0
 ok() { if [ "$1" = 0 ]; then echo "ок     $2"; else echo "ОШИБКА $2"; fail=1; fi; }

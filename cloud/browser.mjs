@@ -53,15 +53,18 @@ const browser = await puppeteer.launch({
   args: ["--no-first-run", "--no-default-browser-check", "--window-size=1200,800", "--window-position=20,40", ...(MAC ? [] : ["--no-sandbox"])],
 });
 console.log(await browser.version());
-check((await browser.installExtension(path.join(root, "extension"))) === ID, "расширение подключилось из папки установки");
+const added = await browser.installExtension(path.join(root, "extension"));
+check((added && added.id || added) === ID, "расширение подключилось из папки установки: " + (typeof added === "string" ? added : added && added.id));
 const welcome = await until(async () => (await browser.pages()).find((p) => p.url().includes("welcome.html")), 10000);
 check(!!welcome, "открылась страница подсказок");
 const panel = await browser.newPage();
 await panel.goto(`chrome-extension://${ID}/welcome.html`);
 const ask = (m) => panel.evaluate((m) => chrome.runtime.sendMessage(m), m);
-const info = await until(() => panel.evaluate(async () => (await chrome.storage.local.get("update")).update), 20000);
+// Сервер GitHub иногда отвечает 503 — спрашиваем до трёх раз
+let info;
+for (let i = 0; i < 3 && !(info && info.latest); i++) { if (i) await wait(5000); const a = await ask({ update: "check" }); info = await panel.evaluate(async () => (await chrome.storage.local.get("update")).update) || a; }
 check(info && info.latest, "помощник отвечает и видит версию на сайте: " + JSON.stringify(info));
-console.log("       подсказки:", (await panel.evaluate(() => document.body.innerText)).match(/.*(F5|⌘).*/g));
+console.log("       подсказка про обновление страницы:", await panel.evaluate(() => t("updateDone")));
 shot("welcome");
 // Состояние загрузок приходит в панель на странице; здесь слушаем то же самое
 await panel.evaluate(() => { window.list = []; window.port = chrome.runtime.connect({ name: "panel" }); window.port.onMessage.addListener((l) => { window.list = l; }); });

@@ -15,11 +15,11 @@ say() { case $L in uk) echo "$1" ;; ru) echo "$2" ;; *) echo "$3" ;; esac; }
 stop() { echo; say "Помилка: $1" "Ошибка: $2" "Error: $3" >&2; exit 1; }
 have() { command -v "$1" >/dev/null 2>&1; }
 
-get() { # адрес файл — три попытки, сначала во временный файл
-  for try in 1 2 3; do
+get() { # адрес файл — пять попыток (GitHub иногда отвечает 503), сначала во временный файл
+  for try in 1 2 3 4 5; do
     if have curl; then curl -fsSL --connect-timeout 30 -o "$2.part" "$1" && mv "$2.part" "$2" && return 0
     else wget -q -T 30 -O "$2.part" "$1" && mv "$2.part" "$2" && return 0; fi
-    sleep 3
+    sleep $((try * 3))
   done
   stop "не вдалося завантажити $1. Перевірте інтернет і запустіть ще раз." \
     "не получилось скачать $1. Проверьте интернет и запустите ещё раз." \
