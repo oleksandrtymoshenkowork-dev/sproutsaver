@@ -1,0 +1,28 @@
+# Проверка установщиков macOS и Linux (ветка test, на сайт не попадает). Кладёт сюда tools\cloud\push.py
+name: test
+on:
+  push:
+    branches: [test]
+permissions:
+  contents: read
+env:
+  BASE: https://raw.githubusercontent.com/${{ github.repository }}/${{ github.sha }}
+jobs:
+  linux:
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ["ubuntu:22.04", "ubuntu:24.04", "ubuntu:26.04", "debian:12", "debian:13", "fedora:latest", "archlinux:latest",
+                "opensuse/tumbleweed", "almalinux:9", "almalinux:10"]
+        runner: [ubuntu-24.04]
+        user: [user]
+        include:
+          - { image: "ubuntu:24.04", runner: ubuntu-24.04, user: root }
+          - { image: "ubuntu:24.04", runner: ubuntu-24.04-arm, user: user }
+          - { image: "debian:12", runner: ubuntu-24.04-arm, user: user }
+    runs-on: ${{ matrix.runner }}
+    name: ${{ matrix.image }} ${{ matrix.runner }} ${{ matrix.user }}
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker run --rm -v "$PWD:/t:ro" ${{ matrix.image }} sh /t/cloud/linux.sh "$BASE" ${{ matrix.user }}
