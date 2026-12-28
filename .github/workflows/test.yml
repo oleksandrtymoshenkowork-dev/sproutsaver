@@ -85,7 +85,6 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: python3 cloud/strings.py
-        if: matrix.runner == 'macos-26'
         timeout-minutes: 2
       - run: bash cloud/gatekeeper.sh
         timeout-minutes: 3
