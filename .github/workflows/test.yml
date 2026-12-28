@@ -26,3 +26,19 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - run: docker run --rm -v "$PWD:/t:ro" ${{ matrix.image }} sh /t/cloud/linux.sh "$BASE" ${{ matrix.user }}
+  desktop:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-24.04]
+    runs-on: ${{ matrix.runner }}
+    name: рабочий стол ${{ matrix.runner }}
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v7
+      - run: bash cloud/desktop.sh "$BASE"
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: desktop-${{ matrix.runner }}
+          path: out

@@ -2,8 +2,8 @@
 # Проверка установщика в чистом контейнере Linux (запускает test.yml на GitHub): ставит так, как написано на сайте,
 # скачивает видео и звук, говорит с помощником как Chrome, чинит испорченное, удаляет. Аргументы: адрес пакета, пользователь.
 BASE=$1 WHO=${2:-user}
-if ! command -v curl >/dev/null || ! command -v tar >/dev/null || ! command -v gzip >/dev/null || ! command -v ps >/dev/null; then
-  { apt-get update && apt-get install -y curl ca-certificates procps || dnf install -y --allowerasing curl tar gzip procps-ng ||
+if ! command -v curl >/dev/null || ! command -v tar >/dev/null || ! command -v gzip >/dev/null || ! command -v ps >/dev/null || ! command -v su >/dev/null; then
+  { apt-get update && apt-get install -y curl ca-certificates procps || dnf install -y --allowerasing curl tar gzip procps-ng util-linux ||
     zypper -n install curl tar gzip procps || pacman -Sy --noconfirm curl tar gzip procps-ng; } >/tmp/pkg.log 2>&1 || tail -5 /tmp/pkg.log
 fi
 if [ "$WHO" = root ]; then H=/root; run() { sh -c "$1"; }
@@ -12,9 +12,9 @@ fail=0
 ok() { if [ "$1" = 0 ]; then echo "ок     $2"; else echo "ОШИБКА $2"; fail=1; fi; }
 . /etc/os-release; echo "== $PRETTY_NAME $(uname -m), пользователь $WHO"
 
-run "curl -fsSL $BASE/install.sh | SPROUT_BASE=$BASE sh -s uk" >/tmp/1.log 2>&1; ok $? "установка одной командой"; cat /tmp/1.log
+run "curl -fsSL --retry 5 $BASE/install.sh | SPROUT_BASE=$BASE sh -s uk" >/tmp/1.log 2>&1; [ $? = 0 ] && grep -q "Готово!" /tmp/1.log; ok $? "установка одной командой"; cat /tmp/1.log
 S=$H/.local/share/SproutSaver C=$H/.local/bin/sproutsaver; [ "$WHO" = root ] && C=/usr/local/bin/sproutsaver
-[ "$(run "$C --version")" = "$(sed -n 's/.*"version": "\(.*\)".*/\1/p' "$S/extension/manifest.json")" ]; ok $? "sproutsaver --version"
+[ -n "$(run "$C --version")" ] && [ "$(run "$C --version")" = "$(sed -n 's/.*"version": "\(.*\)".*/\1/p' "$S/extension/manifest.json")" ]; ok $? "sproutsaver --version"
 
 run "mkdir -p v && cd v && $C https://www.w3schools.com/html/mov_bbb.mp4" >/tmp/2.log 2>&1; ok $? "видео из терминала"; tail -2 /tmp/2.log
 run "cd v && $C https://www.w3schools.com/html/mov_bbb.mp4 --mp3 && ls -A" >/tmp/3.log 2>&1; ok $? "MP3 из терминала"; tail -4 /tmp/3.log
@@ -25,7 +25,7 @@ run "$C 'https://www.youtube.com/watch?v=jNQXAC9IVRw' --to yt" >/tmp/4.log 2>&1 
 cp "$(dirname "$0")/protocol.py" /tmp/protocol.py; chmod a+r /tmp/protocol.py
 run "'$S/python/bin/SproutSaver' /tmp/protocol.py '$S'"; ok $? "разговор с помощником, как у Chrome"
 
-run "head -c 1000 /dev/zero > '$S/bin/deno'; curl -fsSL $BASE/install.sh | SPROUT_BASE=$BASE sh -s ru" >/tmp/5.log 2>&1; ok $? "установка поверх"
+run "head -c 1000 /dev/zero > '$S/bin/deno'; curl -fsSL --retry 5 $BASE/install.sh | SPROUT_BASE=$BASE sh -s ru" >/tmp/5.log 2>&1; ok $? "установка поверх"
 grep -q "yt-dlp уже есть" /tmp/5.log && grep -q "ffmpeg уже есть" /tmp/5.log && grep -q "deno не запускается" /tmp/5.log; ok $? "целое не качается, испорченное заменено"
-run "$C --remove"; [ ! -e "$S" ] && [ ! -e "$C" ] && ! ls "$H"/.config/*/NativeMessagingHosts/com.local.sproutsaver.json >/dev/null 2>&1; ok $? "удаление"
+[ -e "$S" ] && run "$C --remove" && [ ! -e "$S" ] && [ ! -e "$C" ] && ! ls "$H"/.config/*/NativeMessagingHosts/com.local.sproutsaver.json >/dev/null 2>&1; ok $? "удаление"
 exit $fail
